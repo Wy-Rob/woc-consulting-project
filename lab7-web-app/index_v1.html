@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PeoplePath | Employee Onboarding</title>
+
+  <!-- Bootstrap provides the responsive grid, navigation, cards, and utilities. -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --ink: #172b4d;
+      --muted: #64748b;
+      --brand: #285b8f;
+      --brand-dark: #1d456e;
+      --pale: #eef5fb;
+      --line: #e5edf4;
+    }
+
+    body {
+      color: var(--ink);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #fff;
+    }
+
+    .navbar { background: #fff; }
+    .navbar-brand { color: var(--brand); font-weight: 800; letter-spacing: -.04em; }
+    .nav-link { color: #43546a; font-weight: 500; }
+    .nav-link:hover { color: var(--brand); }
+
+    .hero {
+      background:
+        radial-gradient(circle at 85% 20%, rgba(255,255,255,.18), transparent 26%),
+        linear-gradient(120deg, #173e65, #2c6a9e);
+      color: white;
+      padding: 5.5rem 0;
+    }
+    .hero .eyebrow {
+      color: #c9e4fb;
+      text-transform: uppercase;
+      letter-spacing: .14em;
+      font-size: .78rem;
+      font-weight: 700;
+    }
+    .hero h1 { max-width: 720px; font-weight: 800; letter-spacing: -.045em; }
+    .hero p { max-width: 650px; color: #e2edf7; font-size: 1.1rem; }
+    .hero-panel {
+      background: rgba(255,255,255,.11);
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 1.25rem;
+      padding: 1.5rem;
+      backdrop-filter: blur(6px);
+    }
+    .hero-panel .step-number {
+      display: inline-grid;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      margin-right: .65rem;
+      border-radius: 50%;
+      background: rgba(255,255,255,.2);
+      font-weight: 700;
+    }
+
+    section { padding: 4.5rem 0; }
+    .section-kicker {
+      color: var(--brand);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font-size: .75rem;
+      font-weight: 800;
+    }
+    .section-title { font-weight: 800; letter-spacing: -.035em; }
+    .section-copy { color: var(--muted); max-width: 700px; }
+    .info-card, .update-card, .step-card {
+      height: 100%;
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      background: #fff;
+      box-shadow: 0 10px 28px rgba(27, 55, 83, .045);
+    }
+    .info-card { padding: 1.5rem; }
+    .icon-box {
+      display: inline-grid;
+      place-items: center;
+      width: 2.8rem;
+      height: 2.8rem;
+      border-radius: .85rem;
+      background: var(--pale);
+      color: var(--brand);
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .muted { color: var(--muted); }
+    .process-section { background: #f7fafd; }
+    .step-card { padding: 1.25rem; }
+    .step-tag {
+      display: inline-block;
+      color: var(--brand);
+      background: var(--pale);
+      border-radius: 2rem;
+      padding: .25rem .65rem;
+      font-size: .75rem;
+      font-weight: 700;
+      margin-bottom: .8rem;
+    }
+    .update-card { padding: 1.4rem; }
+    .status {
+      display: inline-block;
+      border-radius: 2rem;
+      padding: .25rem .65rem;
+      background: #e9f6ef;
+      color: #247447;
+      font-size: .72rem;
+      font-weight: 800;
+    }
+    .contact-band {
+      background: var(--pale);
+      border-radius: 1.25rem;
+      padding: 2rem;
+    }
+    .btn-brand {
+      color: #fff;
+      background: var(--brand);
+      border-color: var(--brand);
+      font-weight: 650;
+    }
+    .btn-brand:hover { color: #fff; background: var(--brand-dark); border-color: var(--brand-dark); }
+    footer { background: #142b43; color: #d6e2ee; padding: 2.5rem 0; }
+    footer a { color: #d6e2ee; text-decoration: none; }
+    footer a:hover { color: #fff; text-decoration: underline; }
+    .footer-brand { color: #fff; font-weight: 800; letter-spacing: -.03em; }
+
+    @media (max-width: 767.98px) {
+      .hero { padding: 4rem 0; }
+      section { padding: 3.5rem 0; }
+      .hero-panel { margin-top: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Main navigation: the links scroll to the matching page sections. -->
+  <nav class="navbar navbar-expand-lg navbar-light sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fs-4" href="#home">PeoplePath<span class="text-dark">.</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+              data-bs-target="#mainNav" aria-controls="mainNav"
+              aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+          <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+          <li class="nav-item ms-lg-2"><a class="btn btn-brand btn-sm px-3" href="#process">View onboarding steps</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero: introduces the HR team and explains the onboarding process. -->
+  <header class="hero" id="home">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-7">
+          <div class="eyebrow mb-3">Human Resources · Employee experience</div>
+          <h1 class="display-4 mb-3">A smoother start for every new team member.</h1>
+          <p class="mb-4">PeoplePath gives our HR team a clear, repeatable way to welcome new employees, collect required documents, complete essential checks, and prepare each person for their first day.</p>
+          <a class="btn btn-light btn-lg me-2 mb-2" href="#process">Explore the process</a>
+          <a class="btn btn-outline-light btn-lg mb-2" href="#about">Why it matters</a>
+        </div>
+        <div class="col-lg-5">
+          <div class="hero-panel">
+            <div class="small text-uppercase fw-bold mb-3" style="letter-spacing:.12em;color:#c9e4fb;">The onboarding journey</div>
+            <div class="d-flex align-items-center mb-3"><span class="step-number">1</span><div><strong>Prepare</strong><div class="small" style="color:#d9e8f5;">Create the employee record</div></div></div>
+            <div class="d-flex align-items-center mb-3"><span class="step-number">2</span><div><strong>Complete</strong><div class="small" style="color:#d9e8f5;">Collect forms and verify details</div></div></div>
+            <div class="d-flex align-items-center"><span class="step-number">3</span><div><strong>Welcome</strong><div class="small" style="color:#d9e8f5;">Set up access, training, and introductions</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- About: identifies process users and explains the current business need. -->
+  <section id="about">
+    <div class="container">
+      <div class="row align-items-end g-3 mb-4">
+        <div class="col-lg-7">
+          <div class="section-kicker mb-2">About the process</div>
+          <h2 class="section-title display-6 mb-2">One consistent process, from offer to first day.</h2>
+        </div>
+        <div class="col-lg-5">
+          <p class="section-copy mb-0">Employee onboarding is used primarily by HR coordinators, with support from hiring managers, IT, payroll, and the new employee.</p>
+        </div>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <article class="info-card">
+            <div class="icon-box" aria-hidden="true">◎</div>
+            <h3 class="h5 fw-bold">Who uses it?</h3>
+            <p class="muted mb-0">HR manages the timeline and required paperwork. Managers confirm role details, IT prepares equipment and system access, and new hires submit their information.</p>
+          </article>
+        </div>
+        <div class="col-md-4">
+          <article class="info-card">
+            <div class="icon-box" aria-hidden="true">✓</div>
+            <h3 class="h5 fw-bold">Why it matters</h3>
+            <p class="muted mb-0">A clear workflow helps ensure important steps—such as identity and work-eligibility verification, tax forms, and policy acknowledgements—are not missed.</p>
+          </article>
+        </div>
+        <div class="col-md-4">
+          <article class="info-card">
+            <div class="icon-box" aria-hidden="true">↗</div>
+            <h3 class="h5 fw-bold">The current challenge</h3>
+            <p class="muted mb-0">The process can involve many emails, forms, approvals, and follow-ups. As hiring increases, manual coordination takes more time and makes progress harder to track.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Process overview: shows a basic, realistic sequence of onboarding activities. -->
+  <section class="process-section" id="process">
+    <div class="container">
+      <div class="section-kicker mb-2">Basic workflow</div>
+      <h2 class="section-title display-6 mb-2">How onboarding currently works</h2>
+      <p class="section-copy mb-4">A simple overview of the main activities HR coordinates for each new employee.</p>
+      <div class="row g-3">
+        <div class="col-md-6 col-lg-3">
+          <div class="step-card">
+            <span class="step-tag">Step 01</span>
+            <h3 class="h5 fw-bold">Receive hiring details</h3>
+            <p class="muted small mb-0">HR receives the accepted offer, start date, job title, manager, and work location.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="step-card">
+            <span class="step-tag">Step 02</span>
+            <h3 class="h5 fw-bold">Send new-hire forms</h3>
+            <p class="muted small mb-0">The employee receives instructions for tax forms, direct deposit, policy documents, and required employment verification.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="step-card">
+            <span class="step-tag">Step 03</span>
+            <h3 class="h5 fw-bold">Coordinate setup</h3>
+            <p class="muted small mb-0">HR works with IT and the manager to arrange system access, equipment, workspace, and initial training.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="step-card">
+            <span class="step-tag">Step 04</span>
+            <h3 class="h5 fw-bold">Confirm readiness</h3>
+            <p class="muted small mb-0">HR checks that required items are complete, records outstanding tasks, and welcomes the employee on day one.</p>
+          </div>
+        </div>
+      </div>
+      <p class="small muted mt-3 mb-0">Note: Required forms, verification steps, and deadlines vary by employee location and employment type. HR should follow applicable laws and company policy.</p>
+    </div>
+  </section>
+
+  <!-- Current information: highlights common updates and operational reminders. -->
+  <section id="updates">
+    <div class="container">
+      <div class="section-kicker mb-2">Process updates</div>
+      <h2 class="section-title display-6 mb-2">Current information for HR</h2>
+      <p class="section-copy mb-4">Use these reminders to keep each onboarding moving and reduce last-minute delays.</p>
+      <div class="row g-3">
+        <div class="col-lg-4">
+          <article class="update-card">
+            <div class="d-flex justify-content-between align-items-center mb-3"><span class="status">Ongoing</span><span class="small muted">HR coordination</span></div>
+            <h3 class="h5 fw-bold">Track every new hire</h3>
+            <p class="muted small mb-0">Maintain a checklist showing the owner, due date, and completion status for each onboarding task.</p>
+          </article>
+        </div>
+        <div class="col-lg-4">
+          <article class="update-card">
+            <div class="d-flex justify-content-between align-items-center mb-3"><span class="status">Reminder</span><span class="small muted">Before start date</span></div>
+            <h3 class="h5 fw-bold">Verify required documents</h3>
+            <p class="muted small mb-0">Send clear instructions early and review required employment documents within the applicable legal deadlines.</p>
+          </article>
+        </div>
+        <div class="col-lg-4">
+          <article class="update-card">
+            <div class="d-flex justify-content-between align-items-center mb-3"><span class="status">Improvement idea</span><span class="small muted">Future process</span></div>
+            <h3 class="h5 fw-bold">Reduce manual follow-ups</h3>
+            <p class="muted small mb-0">A shared digital checklist and automated reminders could help HR manage a larger number of new hires consistently.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact call-to-action: provides a simple way to reach the HR team. -->
+  <section class="pt-0" id="contact">
+    <div class="container">
+      <div class="contact-band d-md-flex align-items-center justify-content-between gap-4">
+        <div>
+          <div class="section-kicker mb-2">Need assistance?</div>
+          <h2 class="h3 fw-bold mb-2">Contact the Human Resources team.</h2>
+          <p class="muted mb-md-0">For onboarding questions, missing forms, or start-date updates, reach out to HR.</p>
+        </div>
+        <a class="btn btn-brand btn-lg mt-3 mt-md-0" href="mailto:hr@example.com">Email HR</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer: includes basic contact and social links. Replace sample details as needed. -->
+  <footer>
+    <div class="container">
+      <div class="row gy-3 align-items-center">
+        <div class="col-md-6">
+          <div class="footer-brand fs-4">PeoplePath.</div>
+          <div class="small mt-1">A clear start. A stronger team.</div>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <div class="mb-2"><a href="#home">Home</a><span class="mx-2">·</span><a href="#about">About</a><span class="mx-2">·</span><a href="#contact">Contact</a></div>
+          <div class="small">Email: <a href="mailto:hr@example.com">hr@example.com</a> · <a href="#" aria-label="LinkedIn (sample link)">LinkedIn</a></div>
+        </div>
+      </div>
+      <hr class="border-secondary my-4">
+      <div class="small text-center" style="color:#aebfd0;">© <span id="currentYear"></span> PeoplePath HR. Sample onboarding process website.</div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JavaScript enables the mobile navigation toggle. -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Small client-side enhancement: keep the footer year current. -->
+  <script>
+    document.getElementById("currentYear").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

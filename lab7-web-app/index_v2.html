@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PeoplePath | HR Onboarding Workspace (Draft 2)</title>
+
+  <!-- Bootstrap: responsive grid, navbar, cards, tables, modal, forms. -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root { --ink:#172b4d; --muted:#64748b; --brand:#285b8f; --brand-dark:#1d456e; --pale:#eef5fb; --line:#e5edf4; }
+    body { color:var(--ink); font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; background:#f7fafd; scroll-padding-top:70px; }
+    .navbar-brand { color:var(--brand); font-weight:800; letter-spacing:-.04em; }
+    .nav-link { color:#43546a; font-weight:500; }
+    .nav-link:hover { color:var(--brand); }
+    .btn-brand { color:#fff; background:var(--brand); border-color:var(--brand); font-weight:650; }
+    .btn-brand:hover { color:#fff; background:var(--brand-dark); border-color:var(--brand-dark); }
+    section { padding:3rem 0; }
+    .section-kicker { color:var(--brand); text-transform:uppercase; letter-spacing:.12em; font-size:.75rem; font-weight:800; }
+    .section-title { font-weight:800; letter-spacing:-.03em; }
+    .muted { color:var(--muted); }
+    .panel { background:#fff; border:1px solid var(--line); border-radius:1rem; box-shadow:0 10px 28px rgba(27,55,83,.045); padding:1.5rem; height:100%; }
+
+    /* Compact hero (Draft 1 message kept, but HR tools come first) */
+    .hero { background:linear-gradient(120deg,#173e65,#2c6a9e); color:#fff; padding:2.5rem 0; }
+    .hero .eyebrow { color:#c9e4fb; text-transform:uppercase; letter-spacing:.14em; font-size:.75rem; font-weight:700; }
+    .hero p { color:#e2edf7; max-width:760px; }
+
+    /* NEW: dashboard stat cards */
+    .stat { background:#fff; border:1px solid var(--line); border-radius:1rem; padding:1.1rem 1.25rem; height:100%; }
+    .stat .num { font-size:2rem; font-weight:800; letter-spacing:-.03em; line-height:1.1; }
+    .stat .lbl { color:var(--muted); font-size:.82rem; }
+    .stat.alert-stat .num { color:#b42318; }
+
+    .attn-item { border-left:4px solid #d92d20; background:#fff6f5; border-radius:.5rem; padding:.6rem .85rem; margin-bottom:.6rem; font-size:.9rem; }
+    .attn-item.soon { border-left-color:#f79009; background:#fffaeb; }
+
+    /* Status badges */
+    .badge-soft { border-radius:2rem; padding:.3rem .65rem; font-size:.72rem; font-weight:800; }
+    .b-complete { background:#e9f6ef; color:#247447; }
+    .b-progress { background:#e8f1fb; color:#1d5fa8; }
+    .b-overdue { background:#fde8e6; color:#b42318; }
+    .b-new { background:#eef0f3; color:#475467; }
+
+    .progress { height:.65rem; }
+    .progress-bar { background:var(--brand); }
+    tbody tr.clickable { cursor:pointer; }
+    tbody tr.clickable:hover { background:var(--pale); }
+
+    /* Checklist in modal */
+    .task-row { display:flex; gap:.75rem; align-items:flex-start; padding:.6rem 0; border-bottom:1px solid var(--line); }
+    .task-row:last-child { border-bottom:0; }
+    .task-row.late .task-label { color:#b42318; }
+    .task-row.done .task-label { text-decoration:line-through; color:var(--muted); }
+    .owner-tag { font-size:.68rem; font-weight:800; border-radius:2rem; padding:.15rem .55rem; background:var(--pale); color:var(--brand); }
+
+    .step-tag { display:inline-block; color:var(--brand); background:var(--pale); border-radius:2rem; padding:.25rem .65rem; font-size:.75rem; font-weight:700; margin-bottom:.8rem; }
+    .icon-box { display:inline-grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:.8rem; background:var(--pale); color:var(--brand); font-size:1.2rem; margin-bottom:.8rem; }
+    .contact-band { background:var(--pale); border-radius:1.25rem; padding:2rem; }
+    footer { background:#142b43; color:#d6e2ee; padding:2.5rem 0; }
+    footer a { color:#d6e2ee; text-decoration:none; }
+    footer a:hover { color:#fff; text-decoration:underline; }
+    .footer-brand { color:#fff; font-weight:800; letter-spacing:-.03em; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVIGATION: Draft 1 links (Home, About, Contact) kept; HR workspace links added. -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fs-4" href="#home">PeoplePath<span class="text-dark">.</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+          <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#dashboard">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="#tracker">Tracker</a></li>
+          <li class="nav-item"><a class="nav-link" href="#intake">Add New Hire</a></li>
+          <li class="nav-item"><a class="nav-link" href="#resources">Resources</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO (from Draft 1, shortened): explains the tool is an internal HR workspace. -->
+  <header class="hero" id="home">
+    <div class="container">
+      <div class="eyebrow mb-2">Human Resources · Internal onboarding workspace</div>
+      <h1 class="fw-bold mb-2">Onboarding command center for HR.</h1>
+      <p class="mb-3">PeoplePath gives our HR team one place to add new hires, track every task by owner, spot delays early, and find the forms and guidance needed to complete onboarding correctly.</p>
+      <a class="btn btn-light me-2 mb-2" href="#intake">+ Add new hire</a>
+      <a class="btn btn-outline-light mb-2" href="#tracker">Open tracker</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== NEW FEATURE 1: HR DASHBOARD =====
+         Improves the process: HR sees what needs attention immediately instead of
+         hunting through email threads. All numbers are calculated from the tracker data. -->
+    <section id="dashboard" class="pb-2">
+      <div class="container">
+        <div class="section-kicker mb-1">HR dashboard</div>
+        <h2 class="section-title h3 mb-3">Today at a glance</h2>
+        <div class="row g-3 mb-3">
+          <div class="col-6 col-lg-3"><div class="stat"><div class="num" id="statActive">0</div><div class="lbl">Active onboardings</div></div></div>
+          <div class="col-6 col-lg-3"><div class="stat alert-stat"><div class="num" id="statOverdue">0</div><div class="lbl">Overdue tasks</div></div></div>
+          <div class="col-6 col-lg-3"><div class="stat"><div class="num" id="statSoon">0</div><div class="lbl">Starting in next 7 days</div></div></div>
+          <div class="col-6 col-lg-3"><div class="stat"><div class="num" id="statAvg">0%</div><div class="lbl">Average completion</div></div></div>
+        </div>
+        <div class="panel">
+          <h3 class="h6 fw-bold mb-3">Needs attention <span class="muted fw-normal">(overdue or due within 3 days)</span></h3>
+          <div id="attentionList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== NEW FEATURE 2: ONBOARDING TRACKER (search, filter, progress, export) =====
+         Improves the process: one shared record replaces scattered emails and follow-ups. -->
+    <section id="tracker">
+      <div class="container">
+        <div class="d-md-flex justify-content-between align-items-end mb-3 gap-3">
+          <div>
+            <div class="section-kicker mb-1">Tracker</div>
+            <h2 class="section-title h3 mb-1">All new hires</h2>
+            <p class="muted mb-0 small">Click a row to open that employee's checklist and mark tasks complete.</p>
+          </div>
+          <div class="d-flex gap-2 mt-3 mt-md-0 flex-wrap">
+            <button class="btn btn-outline-secondary btn-sm" id="exportBtn" type="button">Export CSV</button>
+            <button class="btn btn-outline-secondary btn-sm" id="resetBtn" type="button">Reset sample data</button>
+          </div>
+        </div>
+        <div class="panel p-3">
+          <div class="row g-2 mb-3">
+            <div class="col-md-7"><input type="search" id="searchBox" class="form-control" placeholder="Search by name, role, department, or manager" aria-label="Search new hires"></div>
+            <div class="col-md-5">
+              <select id="statusFilter" class="form-select" aria-label="Filter by status">
+                <option value="all">All statuses</option>
+                <option value="overdue">Overdue</option>
+                <option value="progress">In progress</option>
+                <option value="new">Not started</option>
+                <option value="complete">Complete</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead><tr><th>Employee</th><th>Role / Dept.</th><th>Start date</th><th style="min-width:150px">Progress</th><th>Status</th></tr></thead>
+              <tbody id="trackerBody"></tbody>
+            </table>
+          </div>
+          <p id="emptyMsg" class="text-center muted py-4 mb-0 d-none">No new hires match your search.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== NEW FEATURE 3: NEW-HIRE INTAKE FORM (with validation) =====
+         Improves the process: captures hiring details once, consistently, and
+         auto-generates the full checklist with due dates based on the start date. -->
+    <section id="intake" class="pt-0">
+      <div class="container">
+        <div class="section-kicker mb-1">Step 1 · Receive hiring details</div>
+        <h2 class="section-title h3 mb-3">Add a new hire</h2>
+        <div class="panel">
+          <form id="intakeForm" novalidate>
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label" for="fName">Full name *</label><input class="form-control" id="fName" required minlength="2"><div class="invalid-feedback">Enter the employee's full name.</div></div>
+              <div class="col-md-6"><label class="form-label" for="fEmail">Personal or work email *</label><input class="form-control" id="fEmail" type="email" required><div class="invalid-feedback">Enter a valid email address.</div></div>
+              <div class="col-md-6"><label class="form-label" for="fRole">Job title *</label><input class="form-control" id="fRole" required><div class="invalid-feedback">Enter the job title.</div></div>
+              <div class="col-md-6">
+                <label class="form-label" for="fDept">Department *</label>
+                <select class="form-select" id="fDept" required>
+                  <option value="">Choose...</option><option>Finance</option><option>Marketing</option><option>Operations</option><option>Sales</option><option>Information Technology</option><option>Customer Support</option><option>Other</option>
+                </select><div class="invalid-feedback">Choose a department.</div>
+              </div>
+              <div class="col-md-4"><label class="form-label" for="fManager">Hiring manager *</label><input class="form-control" id="fManager" required><div class="invalid-feedback">Enter the manager's name.</div></div>
+              <div class="col-md-4"><label class="form-label" for="fStart">Start date *</label><input class="form-control" id="fStart" type="date" required><div class="invalid-feedback">Choose a start date.</div></div>
+              <div class="col-md-4">
+                <label class="form-label" for="fType">Employment type *</label>
+                <select class="form-select" id="fType" required><option value="">Choose...</option><option>Full-time</option><option>Part-time</option><option>Temporary / Seasonal</option></select>
+                <div class="invalid-feedback">Choose an employment type.</div>
+              </div>
+            </div>
+            <div class="mt-4 d-flex gap-2 align-items-center flex-wrap">
+              <button class="btn btn-brand" type="submit">Create onboarding checklist</button>
+              <button class="btn btn-outline-secondary" type="reset" id="clearBtn">Clear</button>
+              <span id="formMsg" class="small fw-bold" role="status"></span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== NEW FEATURE 4: HR RESOURCE CENTER =====
+         Improves the process: the forms, deadlines, and templates HR needs are in one place. -->
+    <section id="resources" class="pt-0">
+      <div class="container">
+        <div class="section-kicker mb-1">Resource center</div>
+        <h2 class="section-title h3 mb-1">Everything HR needs to onboard correctly</h2>
+        <p class="muted small mb-3">Sample guidance for planning. Requirements vary by location and employment type; confirm with legal counsel and company policy.</p>
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <div class="panel">
+              <h3 class="h6 fw-bold">Required forms &amp; deadlines</h3>
+              <div class="table-responsive">
+                <table class="table table-sm mb-0 small">
+                  <thead><tr><th>Form / item</th><th>Who</th><th>When</th></tr></thead>
+                  <tbody>
+                    <tr><td>Form I-9, Section 1 (work eligibility)</td><td>Employee</td><td>No later than first day of work</td></tr>
+                    <tr><td>Form I-9, Section 2 (document review)</td><td>HR</td><td>Within 3 business days of start</td></tr>
+                    <tr><td>Form W-4 (federal tax withholding)</td><td>Employee</td><td>By first payroll cycle</td></tr>
+                    <tr><td>State tax withholding form</td><td>Employee</td><td>By first payroll cycle</td></tr>
+                    <tr><td>Direct deposit authorization</td><td>Employee</td><td>Before first payday</td></tr>
+                    <tr><td>Handbook &amp; policy acknowledgements</td><td>Employee</td><td>First week</td></tr>
+                    <tr><td>Benefits enrollment</td><td>Employee</td><td>Per plan enrollment window</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="panel">
+              <h3 class="h6 fw-bold">Who owns what</h3>
+              <ul class="small mb-3">
+                <li><strong>HR:</strong> records hiring details, sends forms, verifies documents, confirms readiness.</li>
+                <li><strong>Hiring manager:</strong> prepares workspace, first-week plan, introductions, and check-ins.</li>
+                <li><strong>IT:</strong> orders equipment and creates accounts and system access.</li>
+                <li><strong>Employee:</strong> completes forms, policy acknowledgements, and pre-start tasks.</li>
+              </ul>
+              <h3 class="h6 fw-bold">Quick templates</h3>
+              <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-outline-secondary btn-sm" data-template="welcome" type="button">Welcome email</button>
+                <button class="btn btn-outline-secondary btn-sm" data-template="it" type="button">IT setup request</button>
+                <button class="btn btn-outline-secondary btn-sm" data-template="day1" type="button">First-day agenda</button>
+              </div>
+              <textarea id="templateBox" class="form-control mt-3 small" rows="8" readonly placeholder="Choose a template above, then copy it."></textarea>
+              <button class="btn btn-brand btn-sm mt-2" id="copyBtn" type="button">Copy to clipboard</button>
+              <span id="copyMsg" class="small ms-2 fw-bold" role="status"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== DRAFT 1 CONTENT KEPT: About the process ===== -->
+    <section id="about" class="bg-white border-top">
+      <div class="container">
+        <div class="section-kicker mb-1">About the process</div>
+        <h2 class="section-title h3 mb-2">One consistent process, from offer to first day.</h2>
+        <p class="muted mb-4" style="max-width:700px">Employee onboarding is used primarily by HR coordinators, with support from hiring managers, IT, payroll, and the new employee.</p>
+        <div class="row g-3">
+          <div class="col-md-4"><article class="panel"><div class="icon-box" aria-hidden="true">◎</div><h3 class="h5 fw-bold">Who uses it?</h3><p class="muted mb-0">HR manages the timeline and required paperwork. Managers confirm role details, IT prepares equipment and system access, and new hires submit their information.</p></article></div>
+          <div class="col-md-4"><article class="panel"><div class="icon-box" aria-hidden="true">✓</div><h3 class="h5 fw-bold">Why it matters</h3><p class="muted mb-0">A clear workflow helps ensure important steps, such as identity and work-eligibility verification, tax forms, and policy acknowledgements, are not missed.</p></article></div>
+          <div class="col-md-4"><article class="panel"><div class="icon-box" aria-hidden="true">↗</div><h3 class="h5 fw-bold">The current challenge</h3><p class="muted mb-0">The process can involve many emails, forms, approvals, and follow-ups. As hiring increases, manual coordination takes more time and makes progress harder to track. The tracker above addresses this.</p></article></div>
+        </div>
+
+        <!-- Draft 1 workflow steps kept -->
+        <h3 class="h5 fw-bold mt-5 mb-3">How onboarding works</h3>
+        <div class="row g-3">
+          <div class="col-md-6 col-lg-3"><div class="panel"><span class="step-tag">Step 01</span><h4 class="h6 fw-bold">Receive hiring details</h4><p class="muted small mb-0">HR receives the accepted offer, start date, job title, manager, and work location. <em>Now: Add a new hire form.</em></p></div></div>
+          <div class="col-md-6 col-lg-3"><div class="panel"><span class="step-tag">Step 02</span><h4 class="h6 fw-bold">Send new-hire forms</h4><p class="muted small mb-0">The employee receives instructions for tax forms, direct deposit, policy documents, and employment verification. <em>Now: tracked as tasks.</em></p></div></div>
+          <div class="col-md-6 col-lg-3"><div class="panel"><span class="step-tag">Step 03</span><h4 class="h6 fw-bold">Coordinate setup</h4><p class="muted small mb-0">HR works with IT and the manager to arrange access, equipment, workspace, and training. <em>Now: tasks assigned by owner.</em></p></div></div>
+          <div class="col-md-6 col-lg-3"><div class="panel"><span class="step-tag">Step 04</span><h4 class="h6 fw-bold">Confirm readiness</h4><p class="muted small mb-0">HR checks that required items are complete, records outstanding tasks, and welcomes the employee on day one. <em>Now: dashboard flags gaps.</em></p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== DRAFT 1 CONTENT KEPT: Process updates ===== -->
+    <section id="updates" class="bg-white pt-0">
+      <div class="container">
+        <div class="section-kicker mb-1">Process updates</div>
+        <h2 class="section-title h3 mb-3">Current information for HR</h2>
+        <div class="row g-3">
+          <div class="col-lg-4"><article class="panel"><span class="badge-soft b-complete">Ongoing</span><h3 class="h5 fw-bold mt-3">Track every new hire</h3><p class="muted small mb-0">Maintain a checklist showing the owner, due date, and completion status for each onboarding task. This is now built into the tracker.</p></article></div>
+          <div class="col-lg-4"><article class="panel"><span class="badge-soft b-complete">Reminder</span><h3 class="h5 fw-bold mt-3">Verify required documents</h3><p class="muted small mb-0">Send clear instructions early and review required employment documents within the applicable legal deadlines.</p></article></div>
+          <div class="col-lg-4"><article class="panel"><span class="badge-soft b-progress">Improvement</span><h3 class="h5 fw-bold mt-3">Reduce manual follow-ups</h3><p class="muted small mb-0">The dashboard highlights overdue and upcoming tasks so HR can follow up only where needed. Automated reminders are a future step.</p></article></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== DRAFT 1 CONTENT KEPT: Contact ===== -->
+    <section id="contact">
+      <div class="container">
+        <div class="contact-band d-md-flex align-items-center justify-content-between gap-4">
+          <div>
+            <div class="section-kicker mb-2">Need assistance?</div>
+            <h2 class="h3 fw-bold mb-2">Contact the Human Resources team.</h2>
+            <p class="muted mb-md-0">For onboarding questions, missing forms, or start-date updates, reach out to HR.</p>
+          </div>
+          <a class="btn btn-brand btn-lg mt-3 mt-md-0" href="mailto:hr@example.com">Email HR</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer (Draft 1) -->
+  <footer>
+    <div class="container">
+      <div class="row gy-3 align-items-center">
+        <div class="col-md-6"><div class="footer-brand fs-4">PeoplePath.</div><div class="small mt-1">A clear start. A stronger team.</div></div>
+        <div class="col-md-6 text-md-end">
+          <div class="mb-2"><a href="#home">Home</a><span class="mx-2">·</span><a href="#about">About</a><span class="mx-2">·</span><a href="#contact">Contact</a></div>
+          <div class="small">Email: <a href="mailto:hr@example.com">hr@example.com</a> · <a href="#" aria-label="LinkedIn (sample link)">LinkedIn</a></div>
+        </div>
+      </div>
+      <hr class="border-secondary my-4">
+      <div class="small text-center" style="color:#aebfd0;">© <span id="currentYear"></span> PeoplePath HR. Sample onboarding process website. Sample data only; do not enter real employee information.</div>
+    </div>
+  </footer>
+
+  <!-- Checklist modal: opens when an HR user clicks a tracker row. -->
+  <div class="modal fade" id="checklistModal" tabindex="-1" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div><h5 class="modal-title fw-bold" id="modalTitle"></h5><div class="small muted" id="modalSub"></div></div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="progress mb-1"><div class="progress-bar" id="modalBar" style="width:0%"></div></div>
+          <div class="small muted mb-3" id="modalPct"></div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold" for="ownerFilter">Show tasks for</label>
+            <select id="ownerFilter" class="form-select form-select-sm" style="max-width:220px">
+              <option value="all">Everyone</option><option>HR</option><option>IT</option><option>Manager</option><option>Employee</option>
+            </select>
+          </div>
+          <div id="taskList"></div>
+        </div>
+        <div class="modal-footer justify-content-between">
+          <button type="button" class="btn btn-outline-danger btn-sm" id="removeBtn">Remove employee</button>
+          <button type="button" class="btn btn-brand btn-sm" data-bs-dismiss="modal">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+  /* =====================================================================
+     PEOPLEPATH DRAFT 2: client-side logic
+     Sections: 1) data & helpers  2) tracker + dashboard  3) checklist modal
+               4) intake form validation  5) templates  6) CSV export
+     ===================================================================== */
+  document.getElementById("currentYear").textContent = new Date().getFullYear();
+
+  /* ---------- 1) DATA & HELPERS ---------- */
+  var STORE_KEY = "peoplepath_v2";
+
+  // Standard onboarding checklist. "off" = days relative to the start date (due date).
+  var TASKS = [
+    { id:"t1",  label:"Record offer details and create employee record", owner:"HR",       off:-14 },
+    { id:"t2",  label:"Send new-hire forms and instructions",            owner:"HR",       off:-10 },
+    { id:"t3",  label:"Order laptop and equipment",                      owner:"IT",       off:-7  },
+    { id:"t4",  label:"Schedule orientation and required training",      owner:"HR",       off:-5  },
+    { id:"t5",  label:"Draft first-week plan and introductions",         owner:"Manager",  off:-5  },
+    { id:"t6",  label:"Complete W-4, state tax form, direct deposit",    owner:"Employee", off:-3  },
+    { id:"t7",  label:"Create email, accounts, and system access",       owner:"IT",       off:-3  },
+    { id:"t8",  label:"Prepare workspace",                               owner:"Manager",  off:-2  },
+    { id:"t9",  label:"Readiness check: confirm pre-start items done",   owner:"HR",       off:-1  },
+    { id:"t10", label:"Complete I-9 Section 1 (by first day)",           owner:"Employee", off:0   },
+    { id:"t11", label:"Acknowledge handbook and policies",               owner:"Employee", off:0   },
+    { id:"t12", label:"Review I-9 documents (Section 2, within 3 business days)", owner:"HR", off:3 },
+    { id:"t13", label:"30-day check-in meeting",                         owner:"Manager",  off:30  }
+  ];
+
+  var employees = [];
+  var currentId = null;
+  var modal = null;
+
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function today(){ var d = new Date(); d.setHours(0,0,0,0); return d; }
+  function parseDate(s){ var p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+  function toISO(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+  function addDays(d, n){ var x = new Date(d); x.setDate(x.getDate()+n); return x; }
+  function fmt(d){ return d.toLocaleDateString(undefined, { month:"short", day:"numeric", year:"numeric" }); }
+  function daysBetween(a, b){ return Math.round((a - b) / 86400000); }
+  function dueDate(emp, t){ return addDays(parseDate(emp.start), t.off); }
+  function isLate(emp, t){ return !emp.done[t.id] && dueDate(emp, t) < today(); }
+
+  function progressOf(emp){
+    var n = TASKS.filter(function(t){ return emp.done[t.id]; }).length;
+    return Math.round(n / TASKS.length * 100);
+  }
+  function statusOf(emp){
+    var p = progressOf(emp);
+    if (p === 100) return "complete";
+    if (TASKS.some(function(t){ return isLate(emp, t); })) return "overdue";
+    return p === 0 ? "new" : "progress";
+  }
+  var STATUS_LABEL = { complete:["Complete","b-complete"], overdue:["Overdue","b-overdue"], progress:["In progress","b-progress"], "new":["Not started","b-new"] };
+
+  function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(employees)); } catch(e){} }
+
+  // Sample data is generated relative to today so the demo always looks realistic.
+  function sampleData(){
+    var t = today();
+    function mk(id, name, role, dept, mgr, email, startOff, type, doneIds){
+      var done = {}; doneIds.forEach(function(x){ done[x] = true; });
+      return { id:id, name:name, role:role, dept:dept, manager:mgr, email:email, type:type, start:toISO(addDays(t, startOff)), done:done };
+    }
+    var all = TASKS.map(function(x){ return x.id; });
+    return [
+      mk("e1","Maya Johnson","Financial Analyst","Finance","Carlos Rivera","maya.j@example.com",-10,"Full-time",["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11"]),
+      mk("e2","Daniel Kim","Marketing Coordinator","Marketing","Priya Shah","daniel.k@example.com",3,"Full-time",["t1","t2","t3","t4"]),
+      mk("e3","Alicia Torres","Support Specialist","Customer Support","Marcus Lee","alicia.t@example.com",6,"Part-time",["t1","t2"]),
+      mk("e4","Ben Carter","IT Analyst","Information Technology","Dana White","ben.c@example.com",21,"Full-time",["t1"]),
+      mk("e5","Sofia Reyes","Operations Associate","Operations","Tom Nguyen","sofia.r@example.com",-45,"Full-time",all)
+    ];
+  }
+  function load(){
+    try { var raw = localStorage.getItem(STORE_KEY); if (raw) { employees = JSON.parse(raw); return; } } catch(e){}
+    employees = sampleData();
+  }
+
+  /* ---------- 2) TRACKER + DASHBOARD ---------- */
+  function renderDashboard(){
+    var t = today();
+    var active = employees.filter(function(e){ return progressOf(e) < 100; });
+    var overdueCount = 0, attention = [];
+    employees.forEach(function(e){
+      TASKS.forEach(function(task){
+        if (e.done[task.id]) return;
+        var due = dueDate(e, task), diff = daysBetween(due, t);
+        if (diff < 0){ overdueCount++; attention.push({ e:e, task:task, diff:diff }); }
+        else if (diff <= 3){ attention.push({ e:e, task:task, diff:diff }); }
+      });
+    });
+    var soon = employees.filter(function(e){ var d = daysBetween(parseDate(e.start), t); return d >= 0 && d <= 7; }).length;
+    var avg = employees.length ? Math.round(employees.reduce(function(s,e){ return s + progressOf(e); }, 0) / employees.length) : 0;
+
+    document.getElementById("statActive").textContent = active.length;
+    document.getElementById("statOverdue").textContent = overdueCount;
+    document.getElementById("statSoon").textContent = soon;
+    document.getElementById("statAvg").textContent = avg + "%";
+
+    attention.sort(function(a,b){ return a.diff - b.diff; });
+    var box = document.getElementById("attentionList");
+    if (!attention.length){ box.innerHTML = '<p class="muted small mb-0">Nothing urgent. All tasks are on track.</p>'; return; }
+    box.innerHTML = attention.slice(0,6).map(function(a){
+      var msg = a.diff < 0 ? Math.abs(a.diff) + " day(s) overdue" : (a.diff === 0 ? "due today" : "due in " + a.diff + " day(s)");
+      return '<div class="attn-item ' + (a.diff < 0 ? '' : 'soon') + '"><strong>' + esc(a.e.name) + '</strong>: ' + esc(a.task.label) +
+             ' <span class="owner-tag">' + a.task.owner + '</span> <span class="fw-bold">' + msg + '</span></div>';
+    }).join("") + (attention.length > 6 ? '<p class="small muted mb-0">+ ' + (attention.length-6) + ' more. Open the tracker for details.</p>' : "");
+  }
+
+  function renderTracker(){
+    var q = document.getElementById("searchBox").value.trim().toLowerCase();
+    var f = document.getElementById("statusFilter").value;
+    var rows = employees.filter(function(e){
+      var hay = (e.name + " " + e.role + " " + e.dept + " " + e.manager).toLowerCase();
+      return hay.indexOf(q) !== -1 && (f === "all" || statusOf(e) === f);
+    }).sort(function(a,b){ return parseDate(a.start) - parseDate(b.start); });
+
+    document.getElementById("trackerBody").innerHTML = rows.map(function(e){
+      var p = progressOf(e), s = STATUS_LABEL[statusOf(e)];
+      return '<tr class="clickable" data-id="' + e.id + '" tabindex="0">' +
+        '<td><strong>' + esc(e.name) + '</strong><div class="small muted">Mgr: ' + esc(e.manager) + '</div></td>' +
+        '<td>' + esc(e.role) + '<div class="small muted">' + esc(e.dept) + ' · ' + esc(e.type) + '</div></td>' +
+        '<td>' + fmt(parseDate(e.start)) + '</td>' +
+        '<td><div class="progress"><div class="progress-bar" style="width:' + p + '%"></div></div><div class="small muted">' + p + '%</div></td>' +
+        '<td><span class="badge-soft ' + s[1] + '">' + s[0] + '</span></td></tr>';
+    }).join("");
+    document.getElementById("emptyMsg").classList.toggle("d-none", rows.length > 0);
+  }
+
+  function refresh(){ renderDashboard(); renderTracker(); }
+
+  document.getElementById("searchBox").addEventListener("input", renderTracker);
+  document.getElementById("statusFilter").addEventListener("change", renderTracker);
+  document.getElementById("trackerBody").addEventListener("click", function(ev){
+    var tr = ev.target.closest("tr[data-id]"); if (tr) openChecklist(tr.dataset.id);
+  });
+  document.getElementById("trackerBody").addEventListener("keydown", function(ev){
+    if (ev.key === "Enter"){ var tr = ev.target.closest("tr[data-id]"); if (tr) openChecklist(tr.dataset.id); }
+  });
+
+  /* ---------- 3) CHECKLIST MODAL ---------- */
+  function openChecklist(id){
+    currentId = id;
+    document.getElementById("ownerFilter").value = "all";
+    renderChecklist();
+    if (!modal) modal = new bootstrap.Modal(document.getElementById("checklistModal"));
+    modal.show();
+  }
+  function renderChecklist(){
+    var e = employees.filter(function(x){ return x.id === currentId; })[0]; if (!e) return;
+    var owner = document.getElementById("ownerFilter").value;
+    document.getElementById("modalTitle").textContent = e.name + " · " + e.role;
+    document.getElementById("modalSub").textContent = e.dept + " · Manager: " + e.manager + " · Starts " + fmt(parseDate(e.start));
+    var p = progressOf(e);
+    document.getElementById("modalBar").style.width = p + "%";
+    document.getElementById("modalPct").textContent = p + "% complete";
+    document.getElementById("taskList").innerHTML = TASKS.filter(function(t){ return owner === "all" || t.owner === owner; }).map(function(t){
+      var done = !!e.done[t.id], late = isLate(e, t);
+      return '<div class="task-row ' + (done ? "done" : "") + ' ' + (late ? "late" : "") + '">' +
+        '<input class="form-check-input mt-1" type="checkbox" id="chk_' + t.id + '" data-task="' + t.id + '" ' + (done ? "checked" : "") + '>' +
+        '<label class="flex-grow-1" for="chk_' + t.id + '"><span class="task-label">' + esc(t.label) + '</span>' +
+        '<div class="small muted">Due ' + fmt(dueDate(e, t)) + (late ? ' · <strong class="text-danger">overdue</strong>' : "") + '</div></label>' +
+        '<span class="owner-tag">' + t.owner + '</span></div>';
+    }).join("");
+  }
+  document.getElementById("taskList").addEventListener("change", function(ev){
+    var id = ev.target.dataset.task; if (!id) return;
+    var e = employees.filter(function(x){ return x.id === currentId; })[0];
+    if (ev.target.checked) e.done[id] = true; else delete e.done[id];
+    save(); renderChecklist(); refresh();
+  });
+  document.getElementById("ownerFilter").addEventListener("change", renderChecklist);
+  document.getElementById("removeBtn").addEventListener("click", function(){
+    if (!confirm("Remove this employee from the tracker?")) return;
+    employees = employees.filter(function(x){ return x.id !== currentId; });
+    save(); modal.hide(); refresh();
+  });
+
+  /* ---------- 4) INTAKE FORM (validation + auto-generated checklist) ---------- */
+  var form = document.getElementById("intakeForm");
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var msg = document.getElementById("formMsg");
+    var fields = form.querySelectorAll("input, select"), ok = true;
+    fields.forEach(function(f){
+      var valid = f.checkValidity() && f.value.trim() !== "";
+      f.classList.toggle("is-invalid", !valid);
+      if (!valid) ok = false;
+    });
+    if (!ok){ msg.className = "small fw-bold text-danger"; msg.textContent = "Please fix the highlighted fields."; return; }
+    var emp = {
+      id: "e" + Date.now(),
+      name: document.getElementById("fName").value.trim(),
+      email: document.getElementById("fEmail").value.trim(),
+      role: document.getElementById("fRole").value.trim(),
+      dept: document.getElementById("fDept").value,
+      manager: document.getElementById("fManager").value.trim(),
+      start: document.getElementById("fStart").value,
+      type: document.getElementById("fType").value,
+      done: { t1:true }   // hiring details were just recorded by this form
+    };
+    employees.push(emp); save(); refresh();
+    form.reset();
+    msg.className = "small fw-bold text-success";
+    msg.textContent = "Added " + emp.name + ". " + TASKS.length + " tasks created with due dates.";
+    setTimeout(function(){ msg.textContent = ""; }, 5000);
+  });
+  form.addEventListener("reset", function(){ form.querySelectorAll(".is-invalid").forEach(function(f){ f.classList.remove("is-invalid"); }); });
+
+  /* ---------- 5) TEMPLATES ---------- */
+  var TEMPLATES = {
+    welcome: "Subject: Welcome to the team!\n\nHi [Name],\n\nWe're excited to welcome you as our new [Job title] starting [Start date]. To get ready, please:\n1. Complete your tax forms and direct deposit by [date].\n2. Bring acceptable identity and work-eligibility documents on your first day for Form I-9.\n3. Review the employee handbook.\n\nYour manager, [Manager], will meet you on day one. Reply to this email with any questions.\n\nHR Team",
+    it: "Subject: New hire IT setup request\n\nEmployee: [Name]\nRole / Department: [Job title] / [Department]\nManager: [Manager]\nStart date: [Start date]\n\nPlease prepare:\n- Laptop and peripherals\n- Email account and calendar\n- Access to: [systems/apps]\n- Building badge or remote-access setup\n\nNeeded by: [3 days before start date]\n\nThank you,\nHR Team",
+    day1: "FIRST-DAY AGENDA\n\n9:00  Welcome and introductions\n9:30  HR orientation, policies, and Form I-9 Section 2 document review\n10:30 IT setup: accounts, equipment, security basics\n12:00 Lunch with team\n1:00  Role overview with manager\n2:30  Required training modules\n4:00  Q&A and first-week plan review"
+  };
+  document.querySelectorAll("[data-template]").forEach(function(b){
+    b.addEventListener("click", function(){ document.getElementById("templateBox").value = TEMPLATES[b.dataset.template]; document.getElementById("copyMsg").textContent = ""; });
+  });
+  document.getElementById("copyBtn").addEventListener("click", function(){
+    var box = document.getElementById("templateBox"), m = document.getElementById("copyMsg");
+    if (!box.value){ m.textContent = "Choose a template first."; return; }
+    box.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(box.value) : Promise.reject()).then(function(){ m.textContent = "Copied!"; }).catch(function(){ document.execCommand("copy"); m.textContent = "Copied!"; });
+  });
+
+  /* ---------- 6) CSV EXPORT + RESET ---------- */
+  document.getElementById("exportBtn").addEventListener("click", function(){
+    var rows = [["Name","Role","Department","Manager","Start date","Type","Progress %","Status"]];
+    employees.forEach(function(e){ rows.push([e.name,e.role,e.dept,e.manager,e.start,e.type,progressOf(e),STATUS_LABEL[statusOf(e)][0]]); });
+    var csv = rows.map(function(r){ return r.map(function(c){ return '"' + String(c).replace(/"/g,'""') + '"'; }).join(","); }).join("\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type:"text/csv" }));
+    a.download = "onboarding_tracker.csv"; a.click();
+  });
+  document.getElementById("resetBtn").addEventListener("click", function(){
+    if (!confirm("Replace current data with the sample data?")) return;
+    employees = sampleData(); save(); refresh();
+  });
+
+  /* ---------- START ---------- */
+  document.getElementById("fStart").min = toISO(today());
+  load(); refresh();
+  </script>
+</body>
+</html>

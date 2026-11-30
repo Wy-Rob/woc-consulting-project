@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PeoplePath | HR Onboarding Workspace (Draft 3)</title>
+
+  <!-- Bootstrap: responsive grid, navbar, cards, tables, modal, forms. -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root { --ink:#172b4d; --muted:#64748b; --brand:#285b8f; --brand-dark:#1d456e; --pale:#eef5fb; --line:#e5edf4; }
+    body { color:var(--ink); font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; background:#f7fafd; scroll-padding-top:70px; }
+    .navbar-brand { color:var(--brand); font-weight:800; letter-spacing:-.04em; }
+    .nav-link { color:#43546a; font-weight:500; }
+    .nav-link:hover { color:var(--brand); }
+    .btn-brand { color:#fff; background:var(--brand); border-color:var(--brand); font-weight:650; }
+    .btn-brand:hover { color:#fff; background:var(--brand-dark); border-color:var(--brand-dark); }
+    section { padding:3rem 0; }
+    .section-kicker { color:var(--brand); text-transform:uppercase; letter-spacing:.12em; font-size:.75rem; font-weight:800; }
+    .section-title { font-weight:800; letter-spacing:-.03em; }
+    .muted { color:var(--muted); }
+    .panel { background:#fff; border:1px solid var(--line); border-radius:1rem; box-shadow:0 10px 28px rgba(27,55,83,.045); padding:1.5rem; height:100%; }
+
+    /* Hero (Draft 1 message kept, HR tools come first) */
+    .hero { background:linear-gradient(120deg,#173e65,#2c6a9e); color:#fff; padding:2.5rem 0; }
+    .hero .eyebrow { color:#c9e4fb; text-transform:uppercase; letter-spacing:.14em; font-size:.75rem; font-weight:700; }
+    .hero p { color:#e2edf7; max-width:760px; }
+    /* DRAFT 3: "what's new" pills in the hero */
+    .new-pill { display:inline-block; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28); color:#fff; border-radius:2rem; padding:.3rem .8rem; font-size:.78rem; font-weight:650; text-decoration:none; margin:0 .4rem .4rem 0; }
+    .new-pill:hover { background:rgba(255,255,255,.26); color:#fff; }
+
+    /* Dashboard stat cards */
+    .stat { background:#fff; border:1px solid var(--line); border-radius:1rem; padding:1.1rem 1.25rem; height:100%; }
+    .stat .num { font-size:2rem; font-weight:800; letter-spacing:-.03em; line-height:1.1; }
+    .stat .lbl { color:var(--muted); font-size:.82rem; }
+    .stat.alert-stat .num { color:#b42318; }
+
+    .attn-item { border-left:4px solid #d92d20; background:#fff6f5; border-radius:.5rem; padding:.6rem .85rem; margin-bottom:.6rem; font-size:.9rem; }
+    .attn-item.soon { border-left-color:#f79009; background:#fffaeb; }
+
+    /* Status + risk badges */
+    .badge-soft { border-radius:2rem; padding:.3rem .65rem; font-size:.72rem; font-weight:800; white-space:nowrap; }
+    .b-complete { background:#e9f6ef; color:#247447; }
+    .b-progress { background:#e8f1fb; color:#1d5fa8; }
+    .b-overdue { background:#fde8e6; color:#b42318; }
+    .b-new { background:#eef0f3; color:#475467; }
+    .r-high { background:#fde8e6; color:#b42318; }
+    .r-med { background:#fff1cf; color:#9a5b00; }
+    .r-low { background:#e9f6ef; color:#247447; }
+    .r-done { background:#eef0f3; color:#475467; }
+
+    .progress { height:.65rem; }
+    .progress-bar { background:var(--brand); }
+    tbody tr.clickable { cursor:pointer; }
+    tbody tr.clickable:hover { background:var(--pale); }
+    .next-line { font-size:.75rem; color:var(--muted); max-width:290px; }
+
+    /* DRAFT 3: priority queue items */
+    .pq-item { width:100%; text-align:left; background:#fff; border:1px solid var(--line); border-radius:.75rem; padding:.7rem .85rem; margin-bottom:.6rem; }
+    .pq-item:hover { background:var(--pale); }
+
+    /* DRAFT 3: workload bar chart (pure CSS) */
+    .bar-track { display:flex; height:.9rem; background:#eef0f3; border-radius:1rem; overflow:hidden; }
+    .bar-late { background:#d92d20; }
+    .bar-open { background:var(--brand); }
+    .legend-dot { display:inline-block; width:.65rem; height:.65rem; border-radius:50%; margin-right:.3rem; }
+
+    /* DRAFT 3: activity log */
+    .log-item { font-size:.85rem; padding:.45rem 0; border-bottom:1px solid var(--line); }
+    .log-item:last-child { border-bottom:0; }
+
+    /* Checklist in modal */
+    .task-row { display:flex; gap:.75rem; align-items:flex-start; padding:.6rem 0; border-bottom:1px solid var(--line); }
+    .task-row:last-child { border-bottom:0; }
+    .task-row.late .task-label { color:#b42318; }
+    .task-row.done .task-label { text-decoration:line-through; color:var(--muted); }
+    .owner-tag { font-size:.68rem; font-weight:800; border-radius:2rem; padding:.15rem .55rem; background:var(--pale); color:var(--brand); }
+
+    .step-tag { display:inline-block; color:var(--brand); background:var(--pale); border-radius:2rem; padding:.25rem .65rem; font-size:.75rem; font-weight:700; margin-bottom:.8rem; }
+    .icon-box { display:inline-grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:.8rem; background:var(--pale); color:var(--brand); font-size:1.2rem; margin-bottom:.8rem; }
+    .contact-band { background:var(--pale); border-radius:1.25rem; padding:2rem; }
+    footer { background:#142b43; color:#d6e2ee; padding:2.5rem 0; }
+    footer a { color:#d6e2ee; text-decoration:none; }
+    footer a:hover { color:#fff; text-decoration:underline; }
+    .footer-brand { color:#fff; font-weight:800; letter-spacing:-.03em; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVIGATION: Draft 1 links (Home, About, Contact) kept; HR workspace links from Draft 2; Coordination added in Draft 3. -->
+  <nav class="navbar navbar-expand-xl navbar-light bg-white sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fs-4" href="#home">PeoplePath<span class="text-dark">.</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto align-items-xl-center gap-xl-2">
+          <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#dashboard">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="#tracker">Tracker</a></li>
+          <li class="nav-item"><a class="nav-link" href="#intake">Add New Hire</a></li>
+          <li class="nav-item"><a class="nav-link" href="#coordination">Coordination</a></li>
+          <li class="nav-item"><a class="nav-link" href="#resources">Resources</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO (Draft 1 message kept): internal HR workspace. Draft 3 adds shortcuts to the new features. -->
+  <header class="hero" id="home">
+    <div class="container">
+      <div class="eyebrow mb-2">Human Resources · Internal onboarding workspace</div>
+      <h1 class="fw-bold mb-2">Onboarding command center for HR.</h1>
+      <p class="mb-3">PeoplePath gives our HR team one place to add new hires, track every task by owner, predict which onboardings are at risk, nudge the people who owe work, and find the forms and guidance needed to onboard correctly.</p>
+      <a class="btn btn-light me-2 mb-2" href="#intake">+ Add new hire</a>
+      <a class="btn btn-outline-light mb-2" href="#tracker">Open tracker</a>
+      <div class="mt-3">
+        <span class="small fw-bold me-2" style="color:#c9e4fb;">NEW IN DRAFT 3:</span>
+        <a class="new-pill" href="#tracker">Risk score &amp; next best action</a>
+        <a class="new-pill" href="#coordination">Workload chart &amp; reminder drafter</a>
+        <a class="new-pill" href="#intake">Start-date feasibility check</a>
+        <a class="new-pill" href="#activity">Audit trail</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== DASHBOARD (Draft 2) + DRAFT 3 additions: high-risk stat and risk-ranked priority queue ===== -->
+    <section id="dashboard" class="pb-2">
+      <div class="container">
+        <div class="section-kicker mb-1">HR dashboard</div>
+        <h2 class="section-title h3 mb-3">Today at a glance</h2>
+        <div class="row row-cols-2 row-cols-lg-5 g-3 mb-3">
+          <div class="col"><div class="stat"><div class="num" id="statActive">0</div><div class="lbl">Active onboardings</div></div></div>
+          <div class="col"><div class="stat alert-stat"><div class="num" id="statOverdue">0</div><div class="lbl">Overdue tasks</div></div></div>
+          <div class="col"><div class="stat alert-stat"><div class="num" id="statHigh">0</div><div class="lbl">High-risk onboardings</div></div></div>
+          <div class="col"><div class="stat"><div class="num" id="statSoon">0</div><div class="lbl">Starting in next 7 days</div></div></div>
+          <div class="col"><div class="stat"><div class="num" id="statAvg">0%</div><div class="lbl">Average completion</div></div></div>
+        </div>
+        <div class="row g-3">
+          <div class="col-lg-7">
+            <div class="panel">
+              <h3 class="h6 fw-bold mb-3">Needs attention <span class="muted fw-normal">(overdue or due within 3 days)</span></h3>
+              <div id="attentionList"></div>
+            </div>
+          </div>
+          <!-- DRAFT 3 FEATURE: risk-ranked priority queue (decision aid) -->
+          <div class="col-lg-5">
+            <div class="panel">
+              <h3 class="h6 fw-bold mb-1">Priority queue</h3>
+              <p class="small muted mb-3">Onboardings ranked by risk score. Click one to open its checklist.</p>
+              <div id="priorityQueue"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TRACKER (Draft 2) + DRAFT 3 additions: risk score, day-one readiness, next best action, sorting ===== -->
+    <section id="tracker">
+      <div class="container">
+        <div class="d-md-flex justify-content-between align-items-end mb-3 gap-3">
+          <div>
+            <div class="section-kicker mb-1">Tracker</div>
+            <h2 class="section-title h3 mb-1">All new hires</h2>
+            <p class="muted mb-0 small">Click a row to open that employee's checklist and mark tasks complete.</p>
+          </div>
+          <div class="d-flex gap-2 mt-3 mt-md-0 flex-wrap">
+            <button class="btn btn-outline-secondary btn-sm" id="exportBtn" type="button">Export CSV</button>
+            <button class="btn btn-outline-secondary btn-sm" id="resetBtn" type="button">Reset sample data</button>
+          </div>
+        </div>
+        <div class="panel p-3">
+          <div class="row g-2 mb-3">
+            <div class="col-md-5"><input type="search" id="searchBox" class="form-control" placeholder="Search by name, role, department, or manager" aria-label="Search new hires"></div>
+            <div class="col-md-3">
+              <select id="statusFilter" class="form-select" aria-label="Filter by status">
+                <option value="all">All statuses</option>
+                <option value="overdue">Overdue</option>
+                <option value="progress">In progress</option>
+                <option value="new">Not started</option>
+                <option value="complete">Complete</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <select id="sortBy" class="form-select" aria-label="Sort new hires">
+                <option value="risk">Sort: highest risk first</option>
+                <option value="start">Sort: start date</option>
+                <option value="name">Sort: name A to Z</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead><tr><th>Employee &amp; next action</th><th>Role / Dept.</th><th>Start date</th><th style="min-width:160px">Progress</th><th>Status</th><th>Risk</th></tr></thead>
+              <tbody id="trackerBody"></tbody>
+            </table>
+          </div>
+          <p id="emptyMsg" class="text-center muted py-4 mb-0 d-none">No new hires match your search.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== NEW-HIRE INTAKE FORM (Draft 2) + DRAFT 3 addition: live start-date feasibility check ===== -->
+    <section id="intake" class="pt-0">
+      <div class="container">
+        <div class="section-kicker mb-1">Step 1 · Receive hiring details</div>
+        <h2 class="section-title h3 mb-3">Add a new hire</h2>
+        <div class="panel">
+          <form id="intakeForm" novalidate>
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label" for="fName">Full name *</label><input class="form-control" id="fName" required minlength="2"><div class="invalid-feedback">Enter the employee's full name.</div></div>
+              <div class="col-md-6"><label class="form-label" for="fEmail">Personal or work email *</label><input class="form-control" id="fEmail" type="email" required><div class="invalid-feedback">Enter a valid email address.</div></div>
+              <div class="col-md-6"><label class="form-label" for="fRole">Job title *</label><input class="form-control" id="fRole" required><div class="invalid-feedback">Enter the job title.</div></div>
+              <div class="col-md-6">
+                <label class="form-label" for="fDept">Department *</label>
+                <select class="form-select" id="fDept" required>
+                  <option value="">Choose...</option><option>Finance</option><option>Marketing</option><option>Operations</option><option>Sales</option><option>Information Technology</option><option>Customer Support</option><option>Other</option>
+                </select><div class="invalid-feedback">Choose a department.</div>
+              </div>
+              <div class="col-md-4"><label class="form-label" for="fManager">Hiring manager *</label><input class="form-control" id="fManager" required><div class="invalid-feedback">Enter the manager's name.</div></div>
+              <div class="col-md-4"><label class="form-label" for="fStart">Start date *</label><input class="form-control" id="fStart" type="date" required><div class="invalid-feedback">Choose a start date.</div></div>
+              <div class="col-md-4">
+                <label class="form-label" for="fType">Employment type *</label>
+                <select class="form-select" id="fType" required><option value="">Choose...</option><option>Full-time</option><option>Part-time</option><option>Temporary / Seasonal</option></select>
+                <div class="invalid-feedback">Choose an employment type.</div>
+              </div>
+            </div>
+
+            <!-- DRAFT 3 FEATURE: feasibility check. Updates live when a start date is chosen. -->
+            <div id="feasBox" class="mt-3" role="status" aria-live="polite"></div>
+
+            <div class="mt-4 d-flex gap-2 align-items-center flex-wrap">
+              <button class="btn btn-brand" type="submit">Create onboarding checklist</button>
+              <button class="btn btn-outline-secondary" type="reset" id="clearBtn">Clear</button>
+              <span id="formMsg" class="small fw-bold" role="status"></span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== DRAFT 3 FEATURES: COORDINATION (workload by owner chart + reminder drafter + audit trail) =====
+         Connects information from HR, IT, and hiring managers so bottlenecks are visible and follow-ups take one click. -->
+    <section id="coordination" class="pt-0">
+      <div class="container">
+        <div class="section-kicker mb-1">Cross-department coordination</div>
+        <h2 class="section-title h3 mb-1">Who is holding things up?</h2>
+        <p class="muted small mb-3">Onboarding depends on HR, IT, managers, and the new hire. See each owner's open work and send a ready-made reminder.</p>
+        <div class="row g-3">
+          <div class="col-lg-5">
+            <div class="panel">
+              <h3 class="h6 fw-bold mb-3">Open tasks by owner</h3>
+              <div id="workloadChart"></div>
+              <div class="small muted mt-2">
+                <span class="legend-dot" style="background:var(--brand)"></span>On track
+                <span class="legend-dot ms-3" style="background:#d92d20"></span>Overdue
+              </div>
+              <div id="bottleneckMsg" class="small fw-bold mt-3"></div>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="panel">
+              <h3 class="h6 fw-bold mb-3">Reminder drafter</h3>
+              <div class="row g-2 mb-2">
+                <div class="col-sm-6">
+                  <label class="form-label small fw-bold" for="remOwner">Who needs a reminder?</label>
+                  <select id="remOwner" class="form-select form-select-sm"><option>HR</option><option>IT</option><option>Manager</option><option>Employee</option></select>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label small fw-bold" for="remEmp">For which new hire?</label>
+                  <select id="remEmp" class="form-select form-select-sm"><option value="all">All new hires</option></select>
+                </div>
+              </div>
+              <button class="btn btn-brand btn-sm" id="remBtn" type="button">Draft reminder</button>
+              <textarea id="remBox" class="form-control mt-3 small" rows="10" readonly placeholder="Choose an owner, then click Draft reminder. The message lists only overdue tasks and tasks due within 7 days."></textarea>
+              <button class="btn btn-outline-secondary btn-sm mt-2" id="remCopy" type="button">Copy to clipboard</button>
+              <span id="remMsg" class="small ms-2 fw-bold" role="status"></span>
+            </div>
+          </div>
+          <div class="col-12" id="activity">
+            <div class="panel">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h3 class="h6 fw-bold mb-0">Recent activity (audit trail)</h3>
+                <button class="btn btn-link btn-sm text-decoration-none" id="clearLogBtn" type="button">Clear log</button>
+              </div>
+              <p class="small muted mb-2">Every completed task, new hire, and reminder is recorded with a timestamp, which helps show that required steps were done on time.</p>
+              <div id="logList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== HR RESOURCE CENTER (Draft 2) ===== -->
+    <section id="resources" class="pt-0">
+      <div class="container">
+        <div class="section-kicker mb-1">Resource center</div>
+        <h2 class="section-title h3 mb-1">Everything HR needs to onboard correctly</h2>
+        <p class="muted small mb-3">Sample guidance for planning. Requirements vary by location and employment type; confirm with legal counsel and company policy.</p>
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <div class="panel">
+              <h3 class="h6 fw-bold">Required forms &amp; deadlines</h3>
+              <div class="table-responsive">
+                <table class="table table-sm mb-0 small">
+                  <thead><tr><th>Form / item</th><th>Who</th><th>When</th></tr></thead>
+                  <tbody>
+                    <tr><td>Form I-9, Section 1 (work eligibility)</td><td>Employee</td><td>No later than first day of work</td></tr>
+                    <tr><td>Form I-9, Section 2 (document review)</td><td>HR</td><td>Within 3 business days of start</td></tr>
+                    <tr><td>Form W-4 (federal tax withholding)</td><td>Employee</td><td>By first payroll cycle</td></tr>
+                    <tr><td>State tax withholding form</td><td>Employee</td><td>By first payroll cycle</td></tr>
+                    <tr><td>Direct deposit authorization</td><td>Employee</td><td>Before first payday</td></tr>
+                    <tr><td>Handbook &amp; policy acknowledgements</td><td>Employee</td><td>First week</td></tr>
+                    <tr><td>Benefits enrollment</td><td>Employee</td><td>Per plan enrollment window</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="panel">
+              <h3 class="h6 fw-bold">Who owns what</h3>
+              <ul class="small mb-3">
+                <li><strong>HR:</strong> records hiring details, sends forms, verifies documents, confirms readiness.</li>
+                <li><strong>Hiring manager:</strong> prepares workspace, first-week plan, introductions, and check-ins.</li>
+                <li><strong>IT:</strong> orders equipment and creates accounts and system access.</li>
+                <li><strong>Employee:</strong> completes forms, policy acknowledgements, and pre-start tasks.</li>
+              </ul>
+              <h3 class="h6 fw-bold">Quick templates</h3>
+              <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-outline-secondary btn-sm" data-template="welcome" type="button">Welcome email</button>
+                <button class="btn btn-outline-secondary btn-sm" data-template="it" type="button">IT setup request</button>
+                <button class="btn btn-outline-secondary btn-sm" data-template="day1" type="button">First-day agenda</button>
+              </div>
+              <textarea id="templateBox" class="form-control mt-3 small" rows="8" readonly placeholder="Choose a template above, then copy it."></textarea>
+              <button class="btn btn-brand btn-sm mt-2" id="copyBtn" type="button">Copy to clipboard</button>
+              <span id="copyMsg" class="small ms-2 fw-bold" role="status"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== DRAFT 1 CONTENT KEPT: About the process ===== -->
+    <section id="about" class="bg-white border-top">
+      <div class="container">
+        <div class="section-kicker mb-1">About the process</div>
+        <h2 class="section-title h3 mb-2">One consistent process, from offer to first day.</h2>
+        <p class="muted mb-4" style="max-width:700px">Employee onboarding is used primarily by HR coordinators, with support from hiring managers, IT, payroll, and the new employee.</p>
+        <div class="row g-3">
+          <div class="col-md-4"><article class="panel"><div class="icon-box" aria-hidden="true">◎</div><h3 class="h5 fw-bold">Who uses it?</h3><p class="muted mb-0">HR manages the timeline and required paperwork. Managers confirm role details, IT prepares equipment and system access, and new hires submit their information.</p></article></div>
+          <div class="col-md-4"><article class="panel"><div class="icon-box" aria-hidden="true">✓</div><h3 class="h5 fw-bold">Why it matters</h3><p class="muted mb-0">A clear workflow helps ensure important steps, such as identity and work-eligibility verification, tax forms, and policy acknowledgements, are not missed.</p></article></div>
+          <div class="col-md-4"><article class="panel"><div class="icon-box" aria-hidden="true">↗</div><h3 class="h5 fw-bold">The current challenge</h3><p class="muted mb-0">The process can involve many emails, forms, approvals, and follow-ups. As hiring increases, manual coordination takes more time and makes progress harder to track. The tracker, risk scores, and reminder drafter now address this.</p></article></div>
+        </div>
+
+        <!-- Draft 1 workflow steps kept -->
+        <h3 class="h5 fw-bold mt-5 mb-3">How onboarding works</h3>
+        <div class="row g-3">
+          <div class="col-md-6 col-lg-3"><div class="panel"><span class="step-tag">Step 01</span><h4 class="h6 fw-bold">Receive hiring details</h4><p class="muted small mb-0">HR receives the accepted offer, start date, job title, manager, and work location. <em>Now: intake form with a start-date feasibility check.</em></p></div></div>
+          <div class="col-md-6 col-lg-3"><div class="panel"><span class="step-tag">Step 02</span><h4 class="h6 fw-bold">Send new-hire forms</h4><p class="muted small mb-0">The employee receives instructions for tax forms, direct deposit, policy documents, and employment verification. <em>Now: tracked as tasks with reminders.</em></p></div></div>
+          <div class="col-md-6 col-lg-3"><div class="panel"><span class="step-tag">Step 03</span><h4 class="h6 fw-bold">Coordinate setup</h4><p class="muted small mb-0">HR works with IT and the manager to arrange access, equipment, workspace, and training. <em>Now: workload chart shows who is behind.</em></p></div></div>
+          <div class="col-md-6 col-lg-3"><div class="panel"><span class="step-tag">Step 04</span><h4 class="h6 fw-bold">Confirm readiness</h4><p class="muted small mb-0">HR checks that required items are complete, records outstanding tasks, and welcomes the employee on day one. <em>Now: day-one readiness score and risk rating.</em></p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== DRAFT 1 CONTENT KEPT: Process updates ===== -->
+    <section id="updates" class="bg-white pt-0">
+      <div class="container">
+        <div class="section-kicker mb-1">Process updates</div>
+        <h2 class="section-title h3 mb-3">Current information for HR</h2>
+        <div class="row g-3">
+          <div class="col-lg-4"><article class="panel"><span class="badge-soft b-complete">Ongoing</span><h3 class="h5 fw-bold mt-3">Track every new hire</h3><p class="muted small mb-0">Maintain a checklist showing the owner, due date, and completion status for each onboarding task. This is built into the tracker.</p></article></div>
+          <div class="col-lg-4"><article class="panel"><span class="badge-soft b-complete">Reminder</span><h3 class="h5 fw-bold mt-3">Verify required documents</h3><p class="muted small mb-0">Send clear instructions early and review required employment documents within the applicable legal deadlines. A missed I-9 deadline raises the risk score.</p></article></div>
+          <div class="col-lg-4"><article class="panel"><span class="badge-soft b-progress">Improved in Draft 3</span><h3 class="h5 fw-bold mt-3">Reduce manual follow-ups</h3><p class="muted small mb-0">The reminder drafter writes the follow-up message for HR, IT, managers, or the new hire in one click. Fully automatic sending is a future step.</p></article></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== DRAFT 1 CONTENT KEPT: Contact ===== -->
+    <section id="contact">
+      <div class="container">
+        <div class="contact-band d-md-flex align-items-center justify-content-between gap-4">
+          <div>
+            <div class="section-kicker mb-2">Need assistance?</div>
+            <h2 class="h3 fw-bold mb-2">Contact the Human Resources team.</h2>
+            <p class="muted mb-md-0">For onboarding questions, missing forms, or start-date updates, reach out to HR.</p>
+          </div>
+          <a class="btn btn-brand btn-lg mt-3 mt-md-0" href="mailto:hr@example.com">Email HR</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer (Draft 1) -->
+  <footer>
+    <div class="container">
+      <div class="row gy-3 align-items-center">
+        <div class="col-md-6"><div class="footer-brand fs-4">PeoplePath.</div><div class="small mt-1">A clear start. A stronger team.</div></div>
+        <div class="col-md-6 text-md-end">
+          <div class="mb-2"><a href="#home">Home</a><span class="mx-2">·</span><a href="#about">About</a><span class="mx-2">·</span><a href="#contact">Contact</a></div>
+          <div class="small">Email: <a href="mailto:hr@example.com">hr@example.com</a> · <a href="#" aria-label="LinkedIn (sample link)">LinkedIn</a></div>
+        </div>
+      </div>
+      <hr class="border-secondary my-4">
+      <div class="small text-center" style="color:#aebfd0;">© <span id="currentYear"></span> PeoplePath HR. Sample onboarding process website. Sample data only; do not enter real employee information.</div>
+    </div>
+  </footer>
+
+  <!-- Checklist modal: opens when an HR user clicks a tracker row or a priority-queue item. -->
+  <div class="modal fade" id="checklistModal" tabindex="-1" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div><h5 class="modal-title fw-bold" id="modalTitle"></h5><div class="small muted" id="modalSub"></div></div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="progress mb-1"><div class="progress-bar" id="modalBar" style="width:0%"></div></div>
+          <div class="small muted mb-3" id="modalPct"></div>
+          <!-- DRAFT 3: explainable risk score + next best action -->
+          <div class="border rounded-3 p-3 mb-3 small" id="modalInsight" style="background:var(--pale)"></div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold" for="ownerFilter">Show tasks for</label>
+            <select id="ownerFilter" class="form-select form-select-sm" style="max-width:220px">
+              <option value="all">Everyone</option><option>HR</option><option>IT</option><option>Manager</option><option>Employee</option>
+            </select>
+          </div>
+          <div id="taskList"></div>
+        </div>
+        <div class="modal-footer justify-content-between">
+          <button type="button" class="btn btn-outline-danger btn-sm" id="removeBtn">Remove employee</button>
+          <button type="button" class="btn btn-brand btn-sm" data-bs-dismiss="modal">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+  /* =====================================================================
+     PEOPLEPATH DRAFT 3: client-side logic
+     Sections:
+       1) data & helpers
+       2) DRAFT 3: risk scoring + next best action
+       3) dashboard, priority queue, tracker
+       4) checklist modal
+       5) intake form + DRAFT 3 feasibility check
+       6) DRAFT 3: workload chart + reminder drafter
+       7) DRAFT 3: activity log
+       8) templates, CSV export, reset
+     ===================================================================== */
+  document.getElementById("currentYear").textContent = new Date().getFullYear();
+
+  /* ---------- 1) DATA & HELPERS ---------- */
+  var STORE_KEY = "peoplepath_v3";
+  var OWNERS = ["HR", "IT", "Manager", "Employee"];
+
+  // Standard onboarding checklist. off = days relative to the start date (due date).
+  // legal:true marks compliance deadlines that add extra weight to the risk score when overdue.
+  var TASKS = [
+    { id:"t1",  label:"Record offer details and create employee record", owner:"HR",       off:-14 },
+    { id:"t2",  label:"Send new-hire forms and instructions",            owner:"HR",       off:-10 },
+    { id:"t3",  label:"Order laptop and equipment",                      owner:"IT",       off:-7  },
+    { id:"t4",  label:"Schedule orientation and required training",      owner:"HR",       off:-5  },
+    { id:"t5",  label:"Draft first-week plan and introductions",         owner:"Manager",  off:-5  },
+    { id:"t6",  label:"Complete W-4, state tax form, direct deposit",    owner:"Employee", off:-3  },
+    { id:"t7",  label:"Create email, accounts, and system access",       owner:"IT",       off:-3  },
+    { id:"t8",  label:"Prepare workspace",                               owner:"Manager",  off:-2  },
+    { id:"t9",  label:"Readiness check: confirm pre-start items done",   owner:"HR",       off:-1  },
+    { id:"t10", label:"Complete I-9 Section 1 (by first day)",           owner:"Employee", off:0,  legal:true },
+    { id:"t11", label:"Acknowledge handbook and policies",               owner:"Employee", off:0   },
+    { id:"t12", label:"Review I-9 documents (Section 2, within 3 business days)", owner:"HR", off:3, legal:true },
+    { id:"t13", label:"30-day check-in meeting",                         owner:"Manager",  off:30  }
+  ];
+
+  var employees = [];
+  var activityLog = [];
+  var currentId = null;
+  var modal = null;
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function today(){ var d = new Date(); d.setHours(0,0,0,0); return d; }
+  function parseDate(s){ var p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+  function toISO(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+  function addDays(d, n){ var x = new Date(d); x.setDate(x.getDate()+n); return x; }
+  function fmt(d){ return d.toLocaleDateString(undefined, { month:"short", day:"numeric", year:"numeric" }); }
+  function daysBetween(a, b){ return Math.round((a - b) / 86400000); }
+  function dueDate(emp, t){ return addDays(parseDate(emp.start), t.off); }
+  function isLate(emp, t){ return !emp.done[t.id] && dueDate(emp, t) < today(); }
+  function getEmp(id){ return employees.filter(function(x){ return x.id === id; })[0]; }
+  function whenText(diff){ return diff < 0 ? Math.abs(diff) + " day(s) overdue" : (diff === 0 ? "due today" : "due in " + diff + " day(s)"); }
+
+  function progressOf(emp){
+    var n = TASKS.filter(function(t){ return emp.done[t.id]; }).length;
+    return Math.round(n / TASKS.length * 100);
+  }
+  function statusOf(emp){
+    var p = progressOf(emp);
+    if (p === 100) return "complete";
+    if (TASKS.some(function(t){ return isLate(emp, t); })) return "overdue";
+    return p === 0 ? "new" : "progress";
+  }
+  var STATUS_LABEL = { complete:["Complete","b-complete"], overdue:["Overdue","b-overdue"], progress:["In progress","b-progress"], "new":["Not started","b-new"] };
+
+  function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify({ employees:employees, log:activityLog })); } catch(e){} }
+
+  // Sample data is generated relative to today so the demo always looks realistic.
+  function sampleData(){
+    var t = today();
+    function mk(id, name, role, dept, mgr, email, startOff, type, doneIds){
+      var done = {}; doneIds.forEach(function(x){ done[x] = true; });
+      return { id:id, name:name, role:role, dept:dept, manager:mgr, email:email, type:type, start:toISO(addDays(t, startOff)), done:done };
+    }
+    var all = TASKS.map(function(x){ return x.id; });
+    return [
+      mk("e1","Maya Johnson","Financial Analyst","Finance","Carlos Rivera","maya.j@example.com",-10,"Full-time",["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11"]),
+      mk("e2","Daniel Kim","Marketing Coordinator","Marketing","Priya Shah","daniel.k@example.com",3,"Full-time",["t1","t2","t3","t4"]),
+      mk("e3","Alicia Torres","Support Specialist","Customer Support","Marcus Lee","alicia.t@example.com",6,"Part-time",["t1","t2"]),
+      mk("e4","Ben Carter","IT Analyst","Information Technology","Dana White","ben.c@example.com",21,"Full-time",["t1"]),
+      mk("e5","Sofia Reyes","Operations Associate","Operations","Tom Nguyen","sofia.r@example.com",-45,"Full-time",all)
+    ];
+  }
+  function load(){
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw) { var d = JSON.parse(raw); if (d && d.employees) { employees = d.employees; activityLog = d.log || []; return; } }
+    } catch(e){}
+    employees = sampleData();
+    activityLog = [];
+  }
+
+  /* ---------- 2) DRAFT 3: RISK SCORING + NEXT BEST ACTION ----------
+     A transparent, rule-based score (0-100) that predicts which onboardings may not be ready for day one.
+       +15 per overdue task
+       +35 more for each overdue compliance task (I-9)
+       +8 per day-one task still open when the start date is within 3 days (or has passed), +3 each when within 7 days
+     High >= 50, Medium >= 20, Low < 20. Reasons are listed so HR can see why. */
+  function riskOf(e){
+    var t = today(), dts = daysBetween(parseDate(e.start), t);
+    var open = TASKS.filter(function(k){ return !e.done[k.id]; });
+    if (!open.length) return { score:0, level:"done", label:"Complete", cls:"r-done", reasons:["All tasks are complete."] };
+    var late = open.filter(function(k){ return dueDate(e, k) < t; });
+    var legalLate = late.filter(function(k){ return k.legal; });
+    var dayOne = open.filter(function(k){ return k.off <= 0; });
+    var score = late.length * 15 + legalLate.length * 35, reasons = [];
+    if (late.length) reasons.push(late.length + " overdue task(s)");
+    if (legalLate.length) reasons.push("compliance deadline missed (I-9)");
+    if (dayOne.length && dts <= 3){ score += dayOne.length * 8; reasons.push(dayOne.length + " day-one task(s) still open with the start date at or within 3 days"); }
+    else if (dayOne.length && dts <= 7){ score += dayOne.length * 3; reasons.push(dayOne.length + " day-one task(s) still open with the start date within 7 days"); }
+    score = Math.min(100, score);
+    if (!reasons.length) reasons.push("No overdue work and no near-term day-one gaps.");
+    var level = score >= 50 ? "high" : (score >= 20 ? "med" : "low");
+    return { score:score, level:level, label:{high:"High",med:"Medium",low:"Low"}[level], cls:"r-" + level, reasons:reasons };
+  }
+  // Day-one readiness = share of tasks due on or before the start date that are done.
+  function readinessOf(e){
+    var pre = TASKS.filter(function(k){ return k.off <= 0; });
+    var n = pre.filter(function(k){ return e.done[k.id]; }).length;
+    return Math.round(n / pre.length * 100);
+  }
+  // Next best action = the open task with the earliest due date.
+  function nextAction(e){
+    var t = today();
+    var open = TASKS.filter(function(k){ return !e.done[k.id]; }).sort(function(a,b){ return dueDate(e,a) - dueDate(e,b); });
+    if (!open.length) return null;
+    var k = open[0], diff = daysBetween(dueDate(e, k), t);
+    return { k:k, diff:diff, when:whenText(diff) };
+  }
+
+  /* ---------- 3) DASHBOARD, PRIORITY QUEUE, TRACKER ---------- */
+  function renderDashboard(){
+    var t = today();
+    var active = employees.filter(function(e){ return progressOf(e) < 100; });
+    var overdueCount = 0, attention = [];
+    employees.forEach(function(e){
+      TASKS.forEach(function(task){
+        if (e.done[task.id]) return;
+        var diff = daysBetween(dueDate(e, task), t);
+        if (diff < 0){ overdueCount++; attention.push({ e:e, task:task, diff:diff }); }
+        else if (diff <= 3){ attention.push({ e:e, task:task, diff:diff }); }
+      });
+    });
+    var soon = employees.filter(function(e){ var d = daysBetween(parseDate(e.start), t); return d >= 0 && d <= 7; }).length;
+    var avg = employees.length ? Math.round(employees.reduce(function(s,e){ return s + progressOf(e); }, 0) / employees.length) : 0;
+    var high = employees.filter(function(e){ return riskOf(e).level === "high"; }).length;
+
+    $("statActive").textContent = active.length;
+    $("statOverdue").textContent = overdueCount;
+    $("statHigh").textContent = high;
+    $("statSoon").textContent = soon;
+    $("statAvg").textContent = avg + "%";
+
+    attention.sort(function(a,b){ return a.diff - b.diff; });
+    var box = $("attentionList");
+    if (!attention.length){ box.innerHTML = '<p class="muted small mb-0">Nothing urgent. All tasks are on track.</p>'; }
+    else {
+      box.innerHTML = attention.slice(0,6).map(function(a){
+        return '<div class="attn-item ' + (a.diff < 0 ? '' : 'soon') + '"><strong>' + esc(a.e.name) + '</strong>: ' + esc(a.task.label) +
+               ' <span class="owner-tag">' + a.task.owner + '</span> <span class="fw-bold">' + whenText(a.diff) + '</span></div>';
+      }).join("") + (attention.length > 6 ? '<p class="small muted mb-0">+ ' + (attention.length-6) + ' more. Open the tracker for details.</p>' : "");
+    }
+
+    // DRAFT 3: priority queue, top 4 open onboardings by risk score
+    var queue = active.map(function(e){ return { e:e, r:riskOf(e) }; })
+      .sort(function(a,b){ return b.r.score - a.r.score || parseDate(a.e.start) - parseDate(b.e.start); }).slice(0,4);
+    $("priorityQueue").innerHTML = queue.length ? queue.map(function(q){
+      var na = nextAction(q.e), dts = daysBetween(parseDate(q.e.start), t);
+      var startTxt = dts > 0 ? "Starts in " + dts + " day(s)" : (dts === 0 ? "Starts today" : "Started " + Math.abs(dts) + " day(s) ago");
+      return '<button type="button" class="pq-item" data-open="' + q.e.id + '">' +
+        '<div class="d-flex justify-content-between align-items-center"><strong>' + esc(q.e.name) + '</strong><span class="badge-soft ' + q.r.cls + '">' + q.r.label + ' risk · ' + q.r.score + '</span></div>' +
+        '<div class="small muted">' + startTxt + ' · day-one ready ' + readinessOf(q.e) + '%</div>' +
+        (na ? '<div class="small mt-1"><strong>Next:</strong> ' + esc(na.k.label) + ' <span class="owner-tag">' + na.k.owner + '</span> <span class="' + (na.diff < 0 ? 'text-danger fw-bold' : 'muted') + '">' + na.when + '</span></div>' : '') +
+        '</button>';
+    }).join("") : '<p class="muted small mb-0">No active onboardings.</p>';
+  }
+
+  function renderTracker(){
+    var q = $("searchBox").value.trim().toLowerCase();
+    var f = $("statusFilter").value, sortBy = $("sortBy").value;
+    var rows = employees.filter(function(e){
+      var hay = (e.name + " " + e.role + " " + e.dept + " " + e.manager).toLowerCase();
+      return hay.indexOf(q) !== -1 && (f === "all" || statusOf(e) === f);
+    });
+    rows.sort(function(a,b){
+      if (sortBy === "name") return a.name.localeCompare(b.name);
+      if (sortBy === "start") return parseDate(a.start) - parseDate(b.start);
+      return riskOf(b).score - riskOf(a).score || parseDate(a.start) - parseDate(b.start);
+    });
+
+    $("trackerBody").innerHTML = rows.map(function(e){
+      var p = progressOf(e), s = STATUS_LABEL[statusOf(e)], r = riskOf(e), na = nextAction(e);
+      var nextHtml = na ? '<div class="next-line">Next: ' + esc(na.k.owner) + ' · ' + esc(na.k.label) + ' (' + na.when + ')</div>' : '<div class="next-line">All tasks complete</div>';
+      return '<tr class="clickable" data-id="' + e.id + '" tabindex="0">' +
+        '<td><strong>' + esc(e.name) + '</strong><div class="small muted">Mgr: ' + esc(e.manager) + '</div>' + nextHtml + '</td>' +
+        '<td>' + esc(e.role) + '<div class="small muted">' + esc(e.dept) + ' · ' + esc(e.type) + '</div></td>' +
+        '<td>' + fmt(parseDate(e.start)) + '</td>' +
+        '<td><div class="progress"><div class="progress-bar" style="width:' + p + '%"></div></div><div class="small muted">' + p + '% done · day-one ready ' + readinessOf(e) + '%</div></td>' +
+        '<td><span class="badge-soft ' + s[1] + '">' + s[0] + '</span></td>' +
+        '<td><span class="badge-soft ' + r.cls + '">' + r.label + (r.level === "done" ? "" : " · " + r.score) + '</span></td></tr>';
+    }).join("");
+    $("emptyMsg").classList.toggle("d-none", rows.length > 0);
+  }
+
+  function refresh(){ renderDashboard(); renderTracker(); renderWorkload(); renderEmpSelect(); renderLog(); }
+
+  $("searchBox").addEventListener("input", renderTracker);
+  $("statusFilter").addEventListener("change", renderTracker);
+  $("sortBy").addEventListener("change", renderTracker);
+  $("trackerBody").addEventListener("click", function(ev){
+    var tr = ev.target.closest("tr[data-id]"); if (tr) openChecklist(tr.dataset.id);
+  });
+  $("trackerBody").addEventListener("keydown", function(ev){
+    if (ev.key === "Enter"){ var tr = ev.target.closest("tr[data-id]"); if (tr) openChecklist(tr.dataset.id); }
+  });
+  $("priorityQueue").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-open]"); if (b) openChecklist(b.dataset.open);
+  });
+
+  /* ---------- 4) CHECKLIST MODAL ---------- */
+  function openChecklist(id){
+    currentId = id;
+    $("ownerFilter").value = "all";
+    renderChecklist();
+    if (!modal) modal = new bootstrap.Modal($("checklistModal"));
+    modal.show();
+  }
+  function renderChecklist(){
+    var e = getEmp(currentId); if (!e) return;
+    var owner = $("ownerFilter").value;
+    $("modalTitle").textContent = e.name + " · " + e.role;
+    $("modalSub").textContent = e.dept + " · Manager: " + e.manager + " · Starts " + fmt(parseDate(e.start));
+    var p = progressOf(e);
+    $("modalBar").style.width = p + "%";
+    $("modalPct").textContent = p + "% complete";
+
+    // DRAFT 3: explainable risk + next best action
+    var r = riskOf(e), na = nextAction(e);
+    $("modalInsight").innerHTML =
+      '<div class="mb-1"><span class="badge-soft ' + r.cls + '">' + r.label + (r.level === "done" ? "" : " risk · " + r.score + "/100") + '</span> <span class="ms-2">Day-one readiness: <strong>' + readinessOf(e) + '%</strong></span></div>' +
+      '<div class="muted mb-1">Why: ' + r.reasons.map(esc).join("; ") + '.</div>' +
+      (na ? '<div><strong>Next best action:</strong> ' + esc(na.k.owner) + ' to "' + esc(na.k.label) + '" (' + na.when + ')</div>' : '<div><strong>All tasks complete.</strong></div>');
+
+    $("taskList").innerHTML = TASKS.filter(function(t){ return owner === "all" || t.owner === owner; }).map(function(t){
+      var done = !!e.done[t.id], late = isLate(e, t);
+      return '<div class="task-row ' + (done ? "done" : "") + ' ' + (late ? "late" : "") + '">' +
+        '<input class="form-check-input mt-1" type="checkbox" id="chk_' + t.id + '" data-task="' + t.id + '" ' + (done ? "checked" : "") + '>' +
+        '<label class="flex-grow-1" for="chk_' + t.id + '"><span class="task-label">' + esc(t.label) + '</span>' +
+        '<div class="small muted">Due ' + fmt(dueDate(e, t)) + (late ? ' · <strong class="text-danger">overdue</strong>' : "") + '</div></label>' +
+        '<span class="owner-tag">' + t.owner + '</span></div>';
+    }).join("");
+  }
+  $("taskList").addEventListener("change", function(ev){
+    var id = ev.target.dataset.task; if (!id) return;
+    var e = getEmp(currentId), task = TASKS.filter(function(k){ return k.id === id; })[0];
+    if (ev.target.checked){ e.done[id] = true; logEvent(task.owner + " task completed for " + e.name + ": " + task.label); }
+    else { delete e.done[id]; logEvent(task.owner + " task reopened for " + e.name + ": " + task.label); }
+    save(); renderChecklist(); refresh();
+  });
+  $("ownerFilter").addEventListener("change", renderChecklist);
+  $("removeBtn").addEventListener("click", function(){
+    if (!confirm("Remove this employee from the tracker?")) return;
+    var e = getEmp(currentId);
+    logEvent("Removed " + e.name + " from the tracker");
+    employees = employees.filter(function(x){ return x.id !== currentId; });
+    save(); modal.hide(); refresh();
+  });
+
+  /* ---------- 5) INTAKE FORM + DRAFT 3 FEASIBILITY CHECK ---------- */
+  var form = $("intakeForm");
+
+  // DRAFT 3: checks whether the chosen start date leaves enough lead time for the standard checklist.
+  // Task t1 is excluded because the form itself completes it.
+  function checkFeasibility(){
+    var box = $("feasBox"), v = $("fStart").value;
+    if (!v){ box.innerHTML = ""; return; }
+    var start = parseDate(v), t = today();
+    var rest = TASKS.filter(function(k){ return k.id !== "t1"; });
+    var late = rest.filter(function(k){ return addDays(start, k.off) < t; });
+    var minOff = Math.min.apply(null, rest.map(function(k){ return k.off; }));
+    var earliest = addDays(t, -minOff);           // earliest start date that keeps every task on schedule
+    var html = "";
+    if (late.length){
+      var byOwner = {};
+      late.forEach(function(k){ byOwner[k.owner] = (byOwner[k.owner] || 0) + 1; });
+      var owners = Object.keys(byOwner).map(function(o){ return o + " (" + byOwner[o] + ")"; }).join(", ");
+      html += '<div class="alert alert-warning mb-2"><strong>Short notice:</strong> ' + late.length + ' of ' + TASKS.length + ' tasks will already be past due when this record is created. Affected owners: ' + esc(owners) + '. ' +
+              'Consider asking IT and managers for expedited setup, or move the start date to <strong>' + fmt(earliest) + '</strong> or later. ' +
+              '<button type="button" class="btn btn-sm btn-outline-dark ms-1 mt-1" id="useEarliestBtn">Use ' + fmt(earliest) + '</button></div>';
+    } else {
+      html += '<div class="alert alert-success mb-2"><strong>Good lead time:</strong> every task can be completed on schedule for this start date.</div>';
+    }
+    var dow = start.getDay();
+    if (dow === 0 || dow === 6) html += '<div class="alert alert-info mb-0">This start date falls on a weekend. Confirm that HR, IT, and the manager are available on day one.</div>';
+    box.innerHTML = html;
+    var btn = $("useEarliestBtn");
+    if (btn) btn.addEventListener("click", function(){ $("fStart").value = toISO(earliest); checkFeasibility(); });
+  }
+  $("fStart").addEventListener("input", checkFeasibility);
+  $("fStart").addEventListener("change", checkFeasibility);
+
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var msg = $("formMsg");
+    var fields = form.querySelectorAll("input, select"), ok = true;
+    fields.forEach(function(f){
+      var valid = f.checkValidity() && f.value.trim() !== "";
+      f.classList.toggle("is-invalid", !valid);
+      if (!valid) ok = false;
+    });
+    if (!ok){ msg.className = "small fw-bold text-danger"; msg.textContent = "Please fix the highlighted fields."; return; }
+    var emp = {
+      id: "e" + Date.now(),
+      name: $("fName").value.trim(),
+      email: $("fEmail").value.trim(),
+      role: $("fRole").value.trim(),
+      dept: $("fDept").value,
+      manager: $("fManager").value.trim(),
+      start: $("fStart").value,
+      type: $("fType").value,
+      done: { t1:true }   // hiring details were just recorded by this form
+    };
+    employees.push(emp);
+    var r = riskOf(emp);
+    logEvent("Added new hire " + emp.name + " (" + emp.role + "), starting " + fmt(parseDate(emp.start)) + ". Initial risk: " + r.label);
+    save(); refresh();
+    form.reset();
+    $("feasBox").innerHTML = "";
+    msg.className = "small fw-bold text-success";
+    msg.textContent = "Added " + emp.name + ". " + TASKS.length + " tasks created with due dates. Initial risk: " + r.label + ".";
+    setTimeout(function(){ msg.textContent = ""; }, 6000);
+  });
+  form.addEventListener("reset", function(){
+    form.querySelectorAll(".is-invalid").forEach(function(f){ f.classList.remove("is-invalid"); });
+    $("feasBox").innerHTML = "";
+  });
+
+  /* ---------- 6) DRAFT 3: WORKLOAD CHART + REMINDER DRAFTER ---------- */
+  function renderWorkload(){
+    var t = today(), stats = {};
+    OWNERS.forEach(function(o){ stats[o] = { open:0, late:0, hires:{} }; });
+    employees.forEach(function(e){
+      TASKS.forEach(function(k){
+        if (e.done[k.id]) return;
+        var s = stats[k.owner]; s.open++;
+        if (dueDate(e, k) < t){ s.late++; s.hires[e.id] = true; }
+      });
+    });
+    var max = Math.max.apply(null, OWNERS.map(function(o){ return stats[o].open; }).concat([1]));
+    $("workloadChart").innerHTML = OWNERS.map(function(o){
+      var s = stats[o], latePct = s.late / max * 100, okPct = (s.open - s.late) / max * 100;
+      return '<div class="mb-3">' +
+        '<div class="d-flex justify-content-between align-items-center small mb-1"><strong>' + (o === "Manager" ? "Hiring managers" : (o === "Employee" ? "New hires" : o)) + '</strong>' +
+        '<span>' + s.open + ' open · <span class="' + (s.late ? 'text-danger fw-bold' : '') + '">' + s.late + ' overdue</span> ' +
+        '<button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" data-remind="' + o + '">Remind</button></span></div>' +
+        '<div class="bar-track" role="img" aria-label="' + o + ': ' + s.open + ' open tasks, ' + s.late + ' overdue"><div class="bar-late" style="width:' + latePct + '%"></div><div class="bar-open" style="width:' + okPct + '%"></div></div></div>';
+    }).join("");
+
+    var worst = OWNERS.slice().sort(function(a,b){ return stats[b].late - stats[a].late; })[0];
+    var bm = $("bottleneckMsg");
+    if (stats[worst].late > 0){
+      var hc = Object.keys(stats[worst].hires).length;
+      bm.className = "small fw-bold mt-3 text-danger";
+      bm.textContent = "Biggest bottleneck: " + (worst === "Manager" ? "hiring managers" : (worst === "Employee" ? "new hires" : worst)) + " (" + stats[worst].late + " overdue task(s) across " + hc + " new hire(s)).";
+    } else {
+      bm.className = "small fw-bold mt-3 text-success";
+      bm.textContent = "No bottlenecks. Every owner is on schedule.";
+    }
+  }
+  $("workloadChart").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-remind]"); if (!b) return;
+    $("remOwner").value = b.dataset.remind; $("remEmp").value = "all"; buildReminder();
+  });
+
+  function renderEmpSelect(){
+    var sel = $("remEmp"), keep = sel.value;
+    sel.innerHTML = '<option value="all">All new hires</option>' + employees.map(function(e){ return '<option value="' + e.id + '">' + esc(e.name) + '</option>'; }).join("");
+    sel.value = employees.some(function(e){ return e.id === keep; }) ? keep : "all";
+  }
+
+  // Builds a copy-ready message listing the owner's tasks that are overdue or due within 7 days.
+  function buildReminder(){
+    var owner = $("remOwner").value, empId = $("remEmp").value, t = today(), over = [], soon = [];
+    employees.forEach(function(e){
+      if (empId !== "all" && e.id !== empId) return;
+      TASKS.forEach(function(k){
+        if (k.owner !== owner || e.done[k.id]) return;
+        var diff = daysBetween(dueDate(e, k), t);
+        if (diff < 0) over.push({ e:e, k:k, diff:diff }); else if (diff <= 7) soon.push({ e:e, k:k, diff:diff });
+      });
+    });
+    over.sort(function(a,b){ return a.diff - b.diff; }); soon.sort(function(a,b){ return a.diff - b.diff; });
+    var who = owner === "Manager" ? "hiring managers" : (owner === "Employee" ? "new hires" : owner + " team");
+    var box = $("remBox");
+    if (!over.length && !soon.length){
+      box.value = "No overdue tasks or tasks due within 7 days for " + who + ". Nothing to send.";
+      $("remMsg").textContent = ""; return;
+    }
+    function line(x){ return "- " + x.e.name + " (starts " + fmt(parseDate(x.e.start)) + "): " + x.k.label + ". Due " + fmt(dueDate(x.e, x.k)) + " (" + whenText(x.diff) + ")"; }
+    var txt = "Subject: Onboarding tasks needing action (" + owner + ")\n\nHi " + (owner === "Employee" && empId !== "all" ? getEmp(empId).name.split(" ")[0] : who) + ",\n\n" +
+      "Please complete the following onboarding tasks so each new hire is ready for day one.\n";
+    if (over.length) txt += "\nOVERDUE (" + over.length + ")\n" + over.map(line).join("\n") + "\n";
+    if (soon.length) txt += "\nDUE WITHIN 7 DAYS (" + soon.length + ")\n" + soon.map(line).join("\n") + "\n";
+    txt += "\nReply to this message if you are blocked or need help. Thank you!\n\nHR Team";
+    box.value = txt;
+    $("remMsg").textContent = "";
+    logEvent("Reminder drafted for " + who + " (" + (over.length + soon.length) + " task(s))");
+    save(); renderLog();
+  }
+  $("remBtn").addEventListener("click", buildReminder);
+  $("remCopy").addEventListener("click", function(){ copyText($("remBox").value, $("remMsg")); });
+
+  /* ---------- 7) DRAFT 3: ACTIVITY LOG ---------- */
+  function logEvent(text){
+    activityLog.unshift({ ts:new Date().toISOString(), text:text });
+    if (activityLog.length > 40) activityLog.length = 40;
+  }
+  function renderLog(){
+    var box = $("logList");
+    if (!activityLog.length){ box.innerHTML = '<p class="muted small mb-0">No activity yet. Complete a task, add a hire, or draft a reminder.</p>'; return; }
+    box.innerHTML = activityLog.slice(0,8).map(function(l){
+      var d = new Date(l.ts);
+      return '<div class="log-item"><span class="muted">' + esc(d.toLocaleString(undefined, { month:"short", day:"numeric", hour:"numeric", minute:"2-digit" })) + '</span> · ' + esc(l.text) + '</div>';
+    }).join("") + (activityLog.length > 8 ? '<p class="small muted mt-2 mb-0">Showing latest 8 of ' + activityLog.length + ' entries.</p>' : "");
+  }
+  $("clearLogBtn").addEventListener("click", function(){ activityLog = []; save(); renderLog(); });
+
+  /* ---------- 8) TEMPLATES, CSV EXPORT, RESET ---------- */
+  function copyText(text, msgEl){
+    if (!text){ msgEl.textContent = "Nothing to copy yet."; return; }
+    function done(){ msgEl.textContent = "Copied!"; }
+    function fallback(){
+      var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch(e){ msgEl.textContent = "Press Ctrl+C to copy."; }
+      ta.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(fallback); }
+    else { fallback(); }
+  }
+
+  var TEMPLATES = {
+    welcome: "Subject: Welcome to the team!\n\nHi [Name],\n\nWe're excited to welcome you as our new [Job title] starting [Start date]. To get ready, please:\n1. Complete your tax forms and direct deposit by [date].\n2. Bring acceptable identity and work-eligibility documents on your first day for Form I-9.\n3. Review the employee handbook.\n\nYour manager, [Manager], will meet you on day one. Reply to this email with any questions.\n\nHR Team",
+    it: "Subject: New hire IT setup request\n\nEmployee: [Name]\nRole / Department: [Job title] / [Department]\nManager: [Manager]\nStart date: [Start date]\n\nPlease prepare:\n- Laptop and peripherals\n- Email account and calendar\n- Access to: [systems/apps]\n- Building badge or remote-access setup\n\nNeeded by: [3 days before start date]\n\nThank you,\nHR Team",
+    day1: "FIRST-DAY AGENDA\n\n9:00  Welcome and introductions\n9:30  HR orientation, policies, and Form I-9 Section 2 document review\n10:30 IT setup: accounts, equipment, security basics\n12:00 Lunch with team\n1:00  Role overview with manager\n2:30  Required training modules\n4:00  Q&A and first-week plan review"
+  };
+  document.querySelectorAll("[data-template]").forEach(function(b){
+    b.addEventListener("click", function(){ $("templateBox").value = TEMPLATES[b.dataset.template]; $("copyMsg").textContent = ""; });
+  });
+  $("copyBtn").addEventListener("click", function(){
+    var m = $("copyMsg");
+    if (!$("templateBox").value){ m.textContent = "Choose a template first."; return; }
+    copyText($("templateBox").value, m);
+  });
+
+  $("exportBtn").addEventListener("click", function(){
+    var rows = [["Name","Role","Department","Manager","Start date","Type","Progress %","Day-one readiness %","Status","Risk","Risk score","Next action"]];
+    employees.forEach(function(e){
+      var r = riskOf(e), na = nextAction(e);
+      rows.push([e.name,e.role,e.dept,e.manager,e.start,e.type,progressOf(e),readinessOf(e),STATUS_LABEL[statusOf(e)][0],r.label,r.score,na ? na.k.owner + ": " + na.k.label + " (" + na.when + ")" : "None"]);
+    });
+    var csv = rows.map(function(r){ return r.map(function(c){ return '"' + String(c).replace(/"/g,'""') + '"'; }).join(","); }).join("\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type:"text/csv" }));
+    a.download = "onboarding_tracker.csv"; a.click();
+  });
+  $("resetBtn").addEventListener("click", function(){
+    if (!confirm("Replace current data with the sample data?")) return;
+    employees = sampleData(); activityLog = []; logEvent("Sample data restored"); save(); refresh();
+  });
+
+  /* ---------- START ---------- */
+  $("fStart").min = toISO(today());
+  load(); refresh();
+  </script>
+</body>
+</html>
