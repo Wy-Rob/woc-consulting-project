@@ -8,7 +8,7 @@ WOC's supply chain team tracks vendor purchase orders in a manual spreadsheet. T
 
 ## How This Repository Is Organized
 
-Each folder holds the artifact for that milestone. The labs are listed in the order they were completed, followed by the vibe-coded prototype.
+Each folder holds the artifact for that milestone. The labs are listed in the order they were completed, followed by the vibe-coded prototype and the final presentation.
 
 | Folder | Milestone | What it contains |
 |---|---|---|
@@ -17,4 +17,14 @@ Each folder holds the artifact for that milestone. The labs are listed in the or
 | `lab7-web-app/` | Lab 7: Web page and process improvement | Three versions of an HR onboarding page built with ChatGPT (`index_v1.html` as-is, `index_v2.html` improved, `index_v3.html` innovative), `Lab7_Process_Improvement_Evidence.pdf` (screenshots and prompts), and the Word report. |
 | `lab8-ai-social-media-assistant/` | Lab 8: AI assistant | `Lab8_AI_Social_Media_Assistant_Evidence.pdf`: a Nike social media assistant with knowledge base, test results, and governance reflection (human review, fact-checking). |
 | `lab10-ai-outsourcing/` | Lab 10: AI strategy | `AI_Prototype_and_Outsourcing_Evidence.pdf`: AI business case, Teachable Machine proof of concept, staffing and outsourcing plan ($16,720 estimate), and ethics and governance recommendation. `TEACHABLE_MACHINE_LINK.md` holds the model link. |
-| `vibe-coded-prototype/` | Vibe-coded prototype demo | `WOC_PO_8002_Demo.html` is a working purchase order exception review tool. It
+| `vibe-coded-prototype/` | Vibe-coded prototype demo | `WOC_PO_8002_Demo.html` is a working purchase order exception review tool. It checks the order data, blocks a supplier draft when fields are missing or don't reconcile, generates a follow-up draft for the vendor, and records buyer sign-off. It uses the historical order PO-8002 (Alpine Gear Co., a 10-day delay linked to a stockout). `WOC_PO_8002_Prompt_Log.md` holds the ChatGPT prompting history used to build it. **Live demo:** https://wy-rob.github.io/woc-consulting-project/vibe-coded-prototype/WOC_PO_8002_Demo.html |
+| `final-presentation/` | Final executive presentation | `WOC_Final_Presentation.pdf`: the team's consulting presentation, which draws on the artifacts above. |
+
+## How the Artifacts Support the Final Recommendation
+
+- **Evidence (Lab 2):** dashboard data that quantifies the vendor delay and stockout problem.
+- **Solution design (Lab 3, Lab 7):** a vendor visibility prototype and a process-improvement progression from as-is to improved to innovative.
+- **AI and automation (Lab 8, Lab 10):** how AI can draft, classify, and automate work, with outsourcing and cost analysis.
+- **Governance (Lab 8, Lab 10):** human review, privacy, fairness, and accountability controls.
+- **Working prototype (vibe-coded demo):** shows the recommended workflow end to end, from data validation to a supplier follow-up draft to buyer sign-off, with a human approving before anything goes out. It is a classroom prototype: it sends no messages and connects to no live inventory or supplier system.
+- **Final presentation:** brings the evidence, prototype, and governance plan together into one recommendation for WOC.
